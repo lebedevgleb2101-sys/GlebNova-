@@ -2390,3 +2390,442 @@ loadProfile = async function (...args) {
   novaSetupCallRealtime();
   return result;
 };
+
+/* =====================================
+   NOVA — GIFT STORE MODULE
+===================================== */
+
+let novaGiftCatalog = [];
+let novaGiftInventory = [];
+let novaGiftFilter = 'all';
+
+const NOVA_GIFT_BUCKET = 'gift-images';
+
+// Определяем коллекцию подарка
+function novaGetGiftCollection(gift) {
+  const id = String(gift.id || '').toLowerCase();
+  const raw = Array.isArray(gift.collections)
+    ? gift.collections.join(' ')
+    : String(gift.collections || '');
+
+  const value = (id + ' ' + raw).toLowerCase();
+
+  if (
+    id.includes('santa') ||
+    id.includes('christmas') ||
+    value.includes('christmas') ||
+    value.includes('new_year') ||
+    value.includes('новогод')
+  ) return 'christmas';
+
+  if (
+    id.includes('cat') ||
+    value.includes('cat') ||
+    value.includes('кош')
+  ) return 'cats';
+
+  if (
+    id.includes('ferrari') ||
+    id.includes('car') ||
+    value.includes('car') ||
+    value.includes('маш')
+  ) return 'cars';
+
+  if (
+    id.includes('deer') ||
+    value.includes('deer') ||
+    value.includes('олень')
+  ) return 'deer';
+
+  return 'all';
+}
+
+// Получаем публичную ссылку изображения
+function novaGiftImageUrl(path) {
+  if (!path || !supabaseClient) return '';
+
+  const { data } = supabaseClient.storage
+    .from(NOVA_GIFT_BUCKET)
+    .getPublicUrl(path);
+
+  return data?.publicUrl || '';
+}
+
+// Загружаем магазин
+async function loadGiftStore() {
+  const grid = document.getElementById('giftStoreGrid');
+  const inventory = document.getElementById('myGiftInventory');
+
+  if (!grid || !inventory) return;
+
+  if (!currentUser || !supabaseClient) {
+    grid.innerHTML =
+      '<p class="nova-gift-empty">Войди в NOVA, чтобы покупать подарки.</p>';
+
+    inventory.innerHTML =
+      '<p class="nova-gift-empty">Войди, чтобы увидеть свои подарки.</p>';
+
+    return;
+  }
+
+  grid.innerHTML =
+    '<p class="nova-gift-loading">Загружаем магазин...</p>';
+
+  try {
+    const { data, error } = await supabaseClient
+      .from('gift_catalog')
+      .select('*')
+      .eq('active', true)
+      .order('sort_order', { ascending: true });
+
+    if (error) throw error;
+
+    novaGiftCatalog = data || [];
+
+    renderNovaGiftStore();
+    await loadNovaGiftInventory();
+
+  } catch (error) {
+    console.error('NOVA gift catalog error:', error);
+
+    grid.innerHTML =
+      '<p class="nova-gift-empty">Не удалось загрузить магазин.</p>';
+
+    notify('Ошибка загрузки подарков');
+  }
+}
+
+// Отображаем карточки
+function renderNovaGiftStore() {
+  const grid = document.getElementById('giftStoreGrid');
+  if (!grid) return;
+
+  grid.innerHTML = '';
+
+  const gifts = novaGiftCatalog.filter(gift => {
+    return novaGiftFilter === 'all' ||
+      novaGetGiftCollection(gift) === novaGiftFilter;
+  });
+
+  if (!gifts.length) {
+    grid.innerHTML =
+      '<p class="nova-gift-empty">В этой коллекции пока нет подарков.</p>';
+    return;
+  }
+
+  gifts.forEach(gift => {
+    const card = document.createElement('article');
+    card.className = 'nova-gift-card';
+
+    const imageWrap = document.createElement('div');
+    imageWrap.className = 'nova-gift-image-wrap';
+
+    const image = document.createElement('img');
+    image.className = 'nova-gift-image';
+    image.alt = gift.title || 'Подарок';
+    image.loading = 'lazy';
+
+    const imageUrl = novaGiftImageUrl(gift.image_path);
+
+    if (imageUrl) {
+      image.src = imageUrl;
+      image.onerror = () => {
+        imageWrap.innerHTML =
+          '<span class="nova-gift-image-placeholder">Изображение недоступно</span>';
+      };
+      imageWrap.appendChild(image);
+    } else {
+      imageWrap.innerHTML =
+        '<span class="nova-gift-image-placeholder">Нет изображения</span>';
+    }
+
+    const info = document.createElement('div');
+    info.className = 'nova-gift-info';
+
+    const title = document.createElement('h4');
+    title.textContent = gift.title || 'Подарок';
+
+    const price = document.createElement('div');
+    price.className = 'nova-gift-price';
+    price.textContent =
+      Number(gift.price).toLocaleString('ru-RU') + ' NOV';
+
+    const buyButton = document.createElement('button');
+    buyButton.className = 'nova-gift-buy';
+    buyButton.type = 'button';
+    buyButton.textContent = 'Купить подарок';
+
+    buyButton.addEventListener('click', () => {
+      buyNovaGift(gift.id, buyButton);
+    });
+
+    info.append(title, price, buyButton);
+    card.append(imageWrap, info);
+    grid.appendChild(card);
+  });
+}
+
+// Фильтрация коллекций
+function filterGiftCollection(collection, button) {
+  novaGiftFilter = collection;
+
+  document.querySelectorAll('[data-gift-filter]').forEach(item => {
+    item.classList.toggle(
+      'active',
+      item.dataset.giftFilter === collection
+    );
+  });
+
+  renderNovaGiftStore();
+}
+
+// Обновляем баланс из базы
+async function refreshNovaBalance() {
+  if (!currentUser || !supabaseClient) return;
+
+  const { data, error } = await supabaseClient
+    .from('profiles')
+    .select('balance')
+    .eq('id', currentUser.id)
+    .maybeSingle();
+
+  if (error) {
+    console.error('NOVA balance refresh error:', error);
+    return;
+  }
+
+  if (data) {
+    balance = Number(data.balance) || 0;
+    updateBalance();
+  }
+}
+
+// Покупка подарка
+async function buyNovaGift(giftId, button) {
+  if (!currentUser || !supabaseClient) {
+    notify('Сначала войди в аккаунт');
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Покупаем...';
+  }
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      'buy_nova_gift',
+      { p_gift_id: giftId }
+    );
+
+    if (error) throw error;
+
+    await refreshNovaBalance();
+    await loadNovaGiftInventory();
+
+    notify('Подарок куплен!');
+
+    console.log('NOVA gift purchased:', data);
+
+  } catch (error) {
+    console.error('NOVA gift purchase error:', error);
+
+    const message = String(error.message || '').toLowerCase();
+
+    if (
+      message.includes('insufficient') ||
+      message.includes('balance') ||
+      message.includes('недостат')
+    ) {
+      notify('Недостаточно NOV для покупки');
+    } else {
+      notify(error.message || 'Не удалось купить подарок');
+    }
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'Купить подарок';
+    }
+  }
+}
+
+// Загружаем инвентарь
+async function loadNovaGiftInventory() {
+  const box = document.getElementById('myGiftInventory');
+  const count = document.getElementById('myGiftCount');
+
+  if (!box || !currentUser || !supabaseClient) return;
+
+  const { data, error } = await supabaseClient
+    .from('user_gifts')
+    .select('*')
+    .eq('owner_id', currentUser.id)
+    .order('acquired_at', { ascending: false });
+
+  if (error) {
+    console.error('NOVA inventory error:', error);
+    box.innerHTML =
+      '<p class="nova-gift-empty">Не удалось загрузить инвентарь.</p>';
+    return;
+  }
+
+  novaGiftInventory = data || [];
+
+  if (count) {
+    count.textContent = novaGiftInventory.length + ' шт.';
+  }
+
+  renderNovaGiftInventory();
+}
+
+// Отображаем инвентарь
+function renderNovaGiftInventory() {
+  const box = document.getElementById('myGiftInventory');
+  if (!box) return;
+
+  box.innerHTML = '';
+
+  if (!novaGiftInventory.length) {
+    box.innerHTML =
+      '<p class="nova-gift-empty">У тебя пока нет подарков. Самое время выбрать первый!</p>';
+    return;
+  }
+
+  novaGiftInventory.forEach(owned => {
+    const gift = novaGiftCatalog.find(
+      item => item.id === owned.gift_id
+    );
+
+    if (!gift) return;
+
+    const row = document.createElement('div');
+    row.className = 'nova-owned-gift';
+
+    const image = document.createElement('img');
+    image.src = novaGiftImageUrl(gift.image_path);
+    image.alt = gift.title || 'Подарок';
+
+    const info = document.createElement('div');
+    info.className = 'nova-owned-info';
+
+    const title = document.createElement('b');
+    title.textContent = gift.title || 'Подарок';
+
+    const date = document.createElement('small');
+    date.textContent = owned.acquired_at
+      ? 'Получен: ' + new Date(owned.acquired_at).toLocaleDateString('ru-RU')
+      : 'Твой подарок';
+
+    const sendForm = document.createElement('div');
+    sendForm.className = 'nova-gift-send';
+
+    const username = document.createElement('input');
+    username.type = 'text';
+    username.placeholder = '@username';
+    username.maxLength = 21;
+    username.autocomplete = 'off';
+
+    const sendButton = document.createElement('button');
+    sendButton.type = 'button';
+    sendButton.textContent = 'Подарить';
+
+    sendButton.addEventListener('click', () => {
+      sendNovaGift(owned.id, username.value, sendButton);
+    });
+
+    sendForm.append(username, sendButton);
+    info.append(title, date, sendForm);
+    row.append(image, info);
+    box.appendChild(row);
+  });
+}
+
+// Передача подарка по username
+async function sendNovaGift(userGiftId, usernameValue, button) {
+  if (!currentUser || !supabaseClient) {
+    notify('Сначала войди в аккаунт');
+    return;
+  }
+
+  const username = String(usernameValue || '')
+    .trim()
+    .replace(/^@/, '')
+    .toLowerCase();
+
+  if (!/^[a-z0-9_]{3,20}$/.test(username)) {
+    notify('Проверь username получателя');
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = 'Поиск...';
+  }
+
+  try {
+    const { data: users, error: searchError } =
+      await supabaseClient.rpc('search_profiles', {
+        search_term: username
+      });
+
+    if (searchError) throw searchError;
+
+    const receiver = (users || []).find(user =>
+      String(user.username || '').toLowerCase() === username
+    );
+
+    if (!receiver) {
+      throw new Error('Пользователь с таким username не найден');
+    }
+
+    const receiverId = receiver.id || receiver.user_id;
+
+    if (!receiverId) {
+      throw new Error('Не удалось определить аккаунт получателя');
+    }
+
+    if (receiverId === currentUser.id) {
+      throw new Error('Нельзя подарить подарок самому себе');
+    }
+
+    if (button) button.textContent = 'Отправляем...';
+
+    const { error } = await supabaseClient.rpc(
+      'send_nova_gift',
+      {
+        p_user_gift_id: userGiftId,
+        p_receiver_id: receiverId
+      }
+    );
+
+    if (error) throw error;
+
+    await loadNovaGiftInventory();
+
+    notify('Подарок успешно отправлен!');
+
+  } catch (error) {
+    console.error('NOVA gift transfer error:', error);
+    notify(error.message || 'Не удалось отправить подарок');
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = 'Подарить';
+    }
+  }
+}
+
+// Подключаем загрузку магазина к открытию страницы
+const novaOriginalShowPage = showPage;
+
+showPage = function(page) {
+  novaOriginalShowPage(page);
+
+  if (page === 'gifts') {
+    loadGiftStore();
+  }
+};
+
+console.log('NOVA Gift Store module loaded');
