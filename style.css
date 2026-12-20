@@ -1322,3 +1322,250 @@ main {
 .nova-chat-call-buttons button:active {
   transform: scale(.94);
 }
+
+
+/* ===== NOVA PREMIUM GIFT STORE ===== */
+
+#gifts {
+  background: #45454f !important;
+  color: #f5f2ff !important;
+  isolation: isolate;
+}
+
+#gifts,
+#gifts * {
+  box-sizing: border-box;
+}
+
+#gifts .page-top,
+#gifts .nova-gift-header,
+#gifts .nova-gift-section-title {
+  color: #f5f2ff !important;
+}
+
+#gifts .nova-gift-header h2,
+#gifts .nova-gift-section-title h3 {
+  color: #fff !important;
+}
+
+#gifts .nova-gift-header p,
+#gifts .nova-gift-section-title span {
+  color: #c9c5d5 !important;
+}
+
+#gifts .nova-gift-banner {
+  background: linear-gradient(135deg, #555360, #77718d) !important;
+  border: 1px solid #888197;
+  border-radius: 22px;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+#gifts .nova-gift-banner p {
+  color: #e0dbea !important;
+}
+
+#gifts .nova-gift-balance {
+  background: #5b5868 !important;
+  border: 1px solid #817a98;
+  color: #d7c7ff !important;
+}
+
+#gifts .nova-gift-tabs button {
+  background: #55545f !important;
+  border: 1px solid #74717f !important;
+  color: #e4e0ed !important;
+}
+
+#gifts .nova-gift-tabs button.active {
+  background: #a18bd4 !important;
+  color: #fff !important;
+  border-color: #b7a4eb !important;
+}
+
+#gifts .nova-gift-grid {
+  gap: 14px;
+}
+
+#gifts .nova-gift-card {
+  background: #55545f !important;
+  border: 1px solid #74717f !important;
+  border-radius: 19px !important;
+  overflow: hidden;
+  box-shadow: 0 7px 18px #25242e55 !important;
+}
+
+#gifts .nova-gift-image-wrap {
+  height: 165px;
+  background: #41414a !important;
+  padding: 8px;
+}
+
+#gifts .nova-gift-image {
+  border-radius: 12px;
+  object-fit: contain !important;
+}
+
+#gifts .nova-gift-info {
+  background: #55545f !important;
+  padding: 13px;
+}
+
+#gifts .nova-gift-info h4 {
+  color: #fff !important;
+  font-size: 14px;
+}
+
+#gifts .nova-gift-price {
+  color: #d4c3ff !important;
+  font-size: 15px;
+}
+
+#gifts .nova-gift-buy {
+  background: linear-gradient(135deg, #9b87ce, #7866ad) !important;
+  color: #fff !important;
+  border: 0 !important;
+  border-radius: 12px;
+  padding: 11px 5px;
+}
+
+#gifts .nova-owned-gift {
+  background: #55545f !important;
+  border: 1px solid #74717f !important;
+  border-radius: 16px;
+}
+
+#gifts .nova-owned-info b {
+  color: #fff !important;
+}
+
+#gifts .nova-owned-info small {
+  color: #c9c5d5 !important;
+}
+
+#gifts .nova-gift-send input {
+  background: #41414a !important;
+  color: #fff !important;
+  border: 1px solid #777386 !important;
+}
+
+#gifts .nova-gift-send input::placeholder {
+  color: #bdb8ca !important;
+}
+
+#gifts .nova-gift-send button {
+  background: #9380c5 !important;
+  color: #fff !important;
+}
+
+#gifts .nova-gift-loading,
+#gifts .nova-gift-empty {
+  color: #d4d0df !important;
+}
+
+#gifts .nova-inventory-heading {
+  border-top: 1px solid #74717f;
+  padding-top: 20px;
+}
+
+/* NOVA CHAT MESSAGE ALIGNMENT */
+
+.message {
+  display: flex;
+  flex-direction: column;
+  width: fit-content;
+  max-width: 78%;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: 17px;
+  overflow-wrap: anywhere;
+}
+
+.message.own,
+.message.sent {
+  margin-left: auto;
+  margin-right: 0;
+  background: #a995df;
+  color: #ffffff;
+  border-bottom-right-radius: 5px;
+}
+
+.message.other,
+.message.received {
+  margin-left: 0;
+  margin-right: auto;
+  background: #55545f;
+  color: #ffffff;
+  border-bottom-left-radius: 5px;
+}
+
+.message-time {
+  font-size: 10px;
+  opacity: 0.7;
+  margin-top: 5px;
+  align-self: flex-end;
+}
+
+.message.own *,
+.message.sent * {
+  color: #ffffff;
+}
+/* NOVA — правильное расположение сообщений */
+
+#messages {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  padding: 16px !important;
+  overflow-y: auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Общие настройки пузырей */
+
+#messages .bubble {
+  display: block;
+  width: fit-content;
+  max-width: 78%;
+  min-width: 40px;
+  padding: 11px 15px;
+  border-radius: 18px;
+  box-sizing: border-box;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* Твои сообщения — справа */
+
+#messages .bubble.sent {
+  align-self: flex-end !important;
+  margin-left: auto !important;
+  margin-right: 0 !important;
+  background: #a995f5 !important;
+  color: #ffffff !important;
+  border-bottom-right-radius: 5px;
+}
+
+/* Сообщения собеседника — слева */
+
+#messages .bubble.received {
+  align-self: flex-start !important;
+  margin-left: 0 !important;
+  margin-right: auto !important;
+  background: #303039 !important;
+  color: #ffffff !important;
+  border-bottom-left-radius: 5px;
+}
+
+/* Голосовые сообщения */
+
+#messages .bubble audio {
+  display: block;
+  max-width: 100%;
+  width: 240px;
+  margin-top: 8px;
+}
