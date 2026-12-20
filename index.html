@@ -1,0 +1,670 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111116">
+  <title>NOVA — Messenger</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<div class="app">
+
+  <header class="header">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <h1>NOVA</h1>
+        <p>YOUR WORLD</p>
+      </div>
+    </div>
+
+    <div class="header-balance">
+      <span>✦</span>
+      <b id="headerBalance">0</b>
+      <small>НОВ</small>
+    </div>
+  </header>
+
+  <main>
+
+    
+<!-- CHATS -->
+<section class="page active" id="chats">
+  <div class="page-top">
+    <div>
+      <span class="eyebrow">YOUR CONNECTIONS</span>
+      <h2>Сообщения</h2>
+      <p>Твои люди всегда рядом.</p>
+    </div>
+    <button class="round-btn" onclick="notify('Поиск скоро появится')">⌕</button>
+  </div>
+
+  <input class="search" id="chatSearch"
+    placeholder="Найти пользователя по username..."
+    oninput="filterChats()">
+
+  <div class="chat-list" id="chatList">
+    <p class="empty-chats">Здесь пока нет переписок</p>
+
+    <button class="chat-item" onclick="openChat('Александр')">
+      <div class="chat-avatar purple">А</div>
+      <div class="chat-info">
+        <b>Александр</b>
+        <p>Привет! Как дела?</p>
+      </div>
+      <div class="chat-time">21:32 <span>2</span></div>
+    </button>
+
+    <button class="chat-item" onclick="openChat('Мария')">
+      <div class="chat-avatar pink">М</div>
+      <div class="chat-info">
+        <b>Мария</b>
+        <p>Отправила тебе подарок</p>
+      </div>
+      <div class="chat-time">20:48 <span>1</span></div>
+    </button>
+
+    <button class="chat-item" onclick="openChat('Даниил')">
+      <div class="chat-avatar blue">Д</div>
+      <div class="chat-info">
+        <b>Даниил</b>
+        <p>Увидимся завтра!</p>
+      </div>
+      <div class="chat-time">19:15</div>
+    </button>
+
+    <button class="chat-item" onclick="openChat('NOVA Community')">
+      <div class="chat-avatar gold">N</div>
+      <div class="chat-info">
+        <b>NOVA Community</b>
+        <p>Добро пожаловать!</p>
+      </div>
+      <div class="chat-time">Вчера</div>
+    </button>
+  </div>
+
+  <div class="section-title">
+  <h3>Мои каналы</h3>
+</div>
+<div id="channelChatsList" class="channel-chats-list">
+  <p class="empty-chats">Здесь появятся твои каналы.</p>
+</div>
+  
+  <div class="chats-footer">
+    <span class="status-dot"></span>
+    NOVA MESSENGER
+  </div>
+</section>
+
+    
+<!-- CHANNELS -->
+<section class="page" id="channels">
+  <div class="page-top">
+    <div>
+      <span class="eyebrow">NOVA BROADCAST</span>
+      <h2>Каналы</h2>
+      <p>Новости, идеи и интересные люди.</p>
+    </div>
+    <button class="round-btn" onclick="showPage('channelCreate')">＋</button>
+  </div>
+
+  <input
+    class="search"
+    id="channelSearch"
+    placeholder="Найти канал..."
+    oninput="filterChannels()">
+
+  <div class="channel-actions">
+    <button class="auth-submit" onclick="showPage('channelCreate')">
+      ＋ Создать канал
+    </button>
+  </div>
+
+  <div class="channel-list" id="channelList">
+    <p class="empty-chats">Загрузка каналов...</p>
+  </div>
+</section>
+
+<!-- CREATE CHANNEL -->
+<section class="page" id="channelCreate">
+  <button class="back-btn" onclick="showPage('channels')">
+    ← Назад к каналам
+  </button>
+
+  <div class="page-top">
+    <div>
+      <span class="eyebrow">NOVA CREATOR</span>
+      <h2>Новый канал</h2>
+      <p>Создай собственное пространство.</p>
+    </div>
+  </div>
+
+  <form class="auth-form" id="channelCreateForm"
+    onsubmit="createChannel(event)">
+
+    <label>Название канала</label>
+    <input
+      id="channelTitle"
+      type="text"
+      placeholder="Например, NOVA NEWS"
+      maxlength="80"
+      required>
+
+    <label>Описание</label>
+    <textarea
+      id="channelDescription"
+      placeholder="Расскажи о своём канале..."
+      rows="4"></textarea>
+
+    <label>Тип канала</label>
+    <div class="channel-type-options">
+      <label class="channel-type">
+        <input type="radio" name="channelVisibility"
+          value="public" checked>
+        <span>
+          <b>Публичный</b>
+          <small>Можно найти через поиск</small>
+        </span>
+      </label>
+
+      <label class="channel-type">
+        <input type="radio" name="channelVisibility"
+          value="private">
+        <span>
+          <b>Приватный</b>
+          <small>Доступ по приглашению</small>
+        </span>
+      </label>
+    </div>
+
+    <button type="submit" class="auth-submit">
+      Создать канал →
+    </button>
+  </form>
+</section>
+
+    <!-- SETTINGS -->
+    <section class="page" id="settings">
+      <div class="page-top">
+        <div>
+          <span class="eyebrow">PERSONALIZATION</span>
+          <h2>Настройки</h2>
+          <p>Всё под твоим контролем.</p>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-label">АККАУНТ</span>
+
+        <button class="settings-item" onclick="showPage('profile')">
+          <span class="settings-icon">◉</span>
+          <span class="settings-text">
+            <b>Мой профиль</b>
+            <small>Личные данные и информация</small>
+          </span>
+          <span class="settings-arrow">›</span>
+        </button>
+
+        <button class="settings-item" onclick="showPage('register')">
+          <span class="settings-icon">＋</span>
+          <span class="settings-text">
+            <b>Аккаунт NOVA</b>
+            <small>Регистрация и вход</small>
+          </span>
+          <span class="settings-arrow">›</span>
+        </button>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-label">ПРИЛОЖЕНИЕ</span>
+
+        <button class="settings-item" onclick="notify('Уведомления скоро появятся')">
+          <span class="settings-icon">♧</span>
+          <span class="settings-text">
+            <b>Уведомления</b>
+            <small>Настройка оповещений</small>
+          </span>
+          <span class="settings-arrow">›</span>
+        </button>
+
+        <button class="settings-item" onclick="notify('Тема оформления: Dark')">
+          <span class="settings-icon">◐</span>
+          <span class="settings-text">
+            <b>Оформление</b>
+            <small>Тёмная тема NOVA</small>
+          </span>
+          <span class="settings-arrow">›</span>
+        </button>
+
+        <button class="settings-item" onclick="showPage('gifts')">
+          <span class="settings-icon">✧</span>
+          <span class="settings-text">
+            <b>Подарки</b>
+            <small>Коллекция и баланс НОВ</small>
+          </span>
+          <span class="settings-arrow">›</span>
+        </button>
+      </div>
+
+      <div class="settings-group">
+        <span class="settings-label">ИНФОРМАЦИЯ</span>
+
+        <button class="settings-item" onclick="notify('NOVA Messenger · Your world. Your people.')">
+          <span class="settings-icon">✦</span>
+          <span class="settings-text">
+            <b>О NOVA</b>
+            <small>Версия 0.6</small>
+          </span>
+          <span class="settings-arrow">›</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PROFILE -->
+    <section class="page" id="profile">
+      <div class="page-top">
+        <div>
+          <span class="eyebrow">YOUR IDENTITY</span>
+          <h2>Профиль</h2>
+          <p>Твоя страница в NOVA.</p>
+        </div>
+      </div>
+
+      <div class="profile-card">
+        <div class="profile-avatar" id="profileAvatar">N</div>
+        <h2 id="profileName">Гость</h2>
+        <p id="profileUsername">@guest</p>
+        <div class="user-id" id="profileId">NOVA ID · Не авторизован</div>
+
+        <div class="profile-balance">
+          <span>✦</span>
+          <div>
+            <small>ТВОЙ БАЛАНС</small>
+            <b id="profileBalance">0 НОВ</b>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <h3>Твой NOVA</h3>
+      </div>
+
+      <div class="profile-actions">
+        <button onclick="showPage('gifts')">
+          <span>✧</span>
+          <b>Подарки</b>
+          <small>Твоя коллекция</small>
+        </button>
+
+        <button onclick="showPage('settings')">
+          <span>⚙</span>
+          <b>Настройки</b>
+          <small>Управление аккаунтом</small>
+        </button>
+      </div>
+
+      <button class="auth-submit" id="logoutButton"
+        type="button" onclick="logoutUser()" style="display:none">
+        Выйти из аккаунта
+      </button>
+    </section>
+
+    <!-- GIFTS -->
+    <section class="page" id="gifts">
+      <button class="back-btn" onclick="showPage('settings')">
+        ← Назад
+      </button>
+
+      <div class="page-top">
+        <div>
+          <span class="eyebrow">NOVA COLLECTION</span>
+          <h2>Подарки</h2>
+          <p>Маленькие знаки внимания.</p>
+        </div>
+        <div class="gift-balance">
+          ✦ <span id="giftBalance">0</span>
+        </div>
+      </div>
+
+      <div class="gift-intro">
+        <h3>Подари немного<br><span>волшебства.</span></h3>
+      </div>
+
+      <div class="gift-grid">
+        <div class="gift-card">
+          <div class="gift-icon">🌹</div>
+          <b>Роза</b>
+          <p>50 НОВ</p>
+          <button onclick="buyGift('Роза',50)">Выбрать</button>
+        </div>
+
+        <div class="gift-card">
+          <div class="gift-icon">💜</div>
+          <b>Сердце</b>
+          <p>100 НОВ</p>
+          <button onclick="buyGift('Сердце',100)">Выбрать</button>
+        </div>
+
+        <div class="gift-card">
+          <div class="gift-icon">👑</div>
+          <b>Корона</b>
+          <p>500 НОВ</p>
+          <button onclick="buyGift('Корона',500)">Выбрать</button>
+        </div>
+
+        <div class="gift-card">
+          <div class="gift-icon">💎</div>
+          <b>Алмаз</b>
+          <p>1 000 НОВ</p>
+          <button onclick="buyGift('Алмаз',1000)">Выбрать</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTH -->
+    <section class="page" id="register">
+      <button class="back-btn" onclick="showPage('settings')">
+        ← Назад
+      </button>
+
+      <div class="auth-logo">N</div>
+
+      <div class="auth-heading">
+        <span class="eyebrow">JOIN THE NOVA WORLD</span>
+        <h2 id="authTitle">Создай свой<br><span>аккаунт.</span></h2>
+        <p id="authDescription">Твой мир и твои люди начинаются здесь.</p>
+      </div>
+
+      <!-- REGISTRATION FORM -->
+      <form id="registerForm" class="auth-form"
+        onsubmit="registerUser(event)">
+
+        <label>Твоё имя</label>
+        <input id="regName" type="text"
+          placeholder="Например, Глеб" maxlength="30" required>
+
+        <label>Имя пользователя</label>
+        <input id="regUsername" type="text"
+          placeholder="username" minlength="3" maxlength="20"
+          pattern="[A-Za-z0-9_]+" required>
+
+        <label>Электронная почта</label>
+        <input id="regEmail" type="email"
+          placeholder="example@email.com" required>
+
+        <label>Пароль</label>
+        <input id="regPassword" type="password"
+          placeholder="Минимум 8 символов" minlength="8" required>
+
+        <button type="submit" class="auth-submit">
+          Создать аккаунт →
+        </button>
+
+        <p class="auth-note">
+          Создавая аккаунт, ты соглашаешься с правилами NOVA.
+        </p>
+      </form>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="auth-form"
+        onsubmit="loginUser(event)" style="display:none">
+
+        <label>Электронная почта</label>
+        <input id="loginEmail" type="email"
+          placeholder="example@email.com" required>
+
+        <label>Пароль</label>
+        <input id="loginPassword" type="password"
+          placeholder="Твой пароль" required>
+
+        <button type="submit" class="auth-submit">
+          Войти в NOVA →
+        </button>
+      </form>
+
+      <button type="button" class="auth-switch"
+        id="authSwitch" onclick="toggleAuthMode()">
+        Уже есть аккаунт? Войти
+      </button>
+    </section>
+
+    
+<!-- CHANNEL DETAIL -->
+<section class="page" id="channelDetail">
+  <button class="back-btn" onclick="showPage('channels')">
+    ← Все каналы
+  </button>
+
+  <div class="conversation-heading">
+    <div class="chat-avatar gold" id="channelDetailAvatar">N</div>
+    <div>
+      <b id="channelDetailName">Название канала</b>
+      <small id="channelDetailDescription">Канал NOVA</small>
+    </div>
+  </div>
+
+  <div class="messages" id="channelMessages"></div>
+
+  <div id="channelAdminPanel" hidden>
+    <div class="voice-recorder" id="channelVoiceRecorder" hidden>
+      <span id="channelVoiceTimer">00:00</span>
+      <audio id="channelVoicePreview" controls></audio>
+      <button type="button" id="channelCancelVoice">Отмена</button>
+      <button type="button" id="channelSendVoice">Отправить</button>
+    </div>
+
+    <form class="message-form" id="channelPostForm"
+      onsubmit="sendChannelPost(event)">
+      <button type="button" id="channelVoiceButton">🎙</button>
+
+      <input
+        id="channelPostInput"
+        placeholder="Опубликовать сообщение..."
+        autocomplete="off">
+
+      <button type="button"
+        onclick="document.getElementById('channelPhotoInput').click()">
+        ＋
+      </button>
+
+      <input type="file" id="channelPhotoInput"
+        accept="image/*" hidden>
+
+      <button type="submit">➤</button>
+    </form>
+  </div>
+
+  <div id="channelSubscriberPanel" hidden>
+    <p class="empty-chats">
+      Публиковать сообщения может только администратор.
+    </p>
+  </div>
+</section>
+
+    <!-- CHAT DETAIL -->
+    <section class="page" id="chatDetail">
+      <button class="back-btn" onclick="showPage('chats')">
+        ← Все сообщения
+      </button>
+
+
+<div class="conversation-heading nova-conversation-heading">
+
+  <div class="chat-avatar purple" id="detailAvatar">А</div>
+
+  <div class="nova-chat-user">
+    <b id="detailName">Александр</b>
+    <small>NOVA MESSENGER</small>
+  </div>
+
+  <div class="nova-chat-call-buttons">
+    <button type="button" id="novaAudioCallButton"
+      aria-label="Аудиозвонок">☎</button>
+
+    <button type="button" id="novaVideoCallButton"
+      aria-label="Видеозвонок">▣</button>
+  </div>
+
+</div>
+
+
+<div class="messages" id="messages"></div>
+
+ 
+<div class="voice-recorder" id="voiceRecorder" hidden>
+  <span id="voiceTimer">00:00</span>
+  <audio id="voicePreview" controls></audio>
+  <button type="button" id="cancelVoice">Отмена</button>
+  <button type="button" id="sendVoice">Отправить</button>
+</div>
+
+<form class="message-form" onsubmit="sendMessage(event)">
+  <button
+    type="button"
+    id="voiceButton"
+    class="voice-button"
+    aria-label="Записать голосовое">
+    🎙
+  </button>
+
+  <input
+    id="messageInput"
+    placeholder="Написать сообщение..."
+    autocomplete="off">
+
+  <button type="submit">➤</button>
+</form>
+
+    </section>
+
+  </main>
+
+  <!-- BOTTOM NAV -->
+
+<nav class="bottom-nav">
+  <button class="nav-item" data-page="settings"
+    onclick="showPage('settings')">
+    <span>⚙</span>
+    <small>Настройки</small>
+  </button>
+
+  <button class="nav-item selected" data-page="chats"
+    onclick="showPage('chats')">
+    <span>◉</span>
+    <small>Чаты</small>
+  </button>
+
+  <button class="nav-item" data-page="channels"
+    onclick="showPage('channels'); loadChannels()">
+    <span>▤</span>
+    <small>Каналы</small>
+  </button>
+
+  <button class="nav-item" data-page="profile"
+    onclick="showPage('profile')">
+    <span>◎</span>
+    <small>Профиль</small>
+  </button>
+</nav>
+
+      <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item" data-page="settings"
+      onclick="showPage('settings')">
+      <span>⚙</span>
+      <small>Настройки</small>
+    </button>
+
+  <button class="nav-item selected" data-page="chats"
+    onclick="showPage('chats'); updateChannelChats()">
+    <span>◉</span>
+    <small>Чаты</small>
+</button>
+
+    <button class="nav-item" data-page="channels"
+      onclick="showPage('channels'); loadChannels()">
+      <span>▤</span>
+      <small>Каналы</small>
+    </button>
+
+    <button class="nav-item" data-page="profile"
+      onclick="showPage('profile')">
+      <span>◎</span>
+      <small>Профиль</small>
+    </button>
+  </nav>
+
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="script.js"></script>
+
+<!-- NOVA CALLS -->
+
+<div id="novaCallOverlay" class="nova-call-overlay" hidden>
+
+  <div class="nova-call-header">
+    <span class="nova-call-logo">NOVA</span>
+    <button type="button" id="novaCallClose" class="nova-call-close">×</button>
+  </div>
+
+  <div id="novaIncomingCall" class="nova-call-screen" hidden>
+    <div class="nova-call-avatar" id="novaIncomingAvatar">N</div>
+    <h2 id="novaIncomingName">Пользователь</h2>
+    <p id="novaIncomingType">Входящий звонок</p>
+
+    <div class="nova-call-actions">
+      <button type="button" id="novaRejectCall" class="nova-call-action reject">
+        ✕
+        <span>Отклонить</span>
+      </button>
+
+      <button type="button" id="novaAcceptCall" class="nova-call-action accept">
+        ✓
+        <span>Принять</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="novaActiveCall" class="nova-call-screen" hidden>
+
+    <div class="nova-video-area">
+      <video id="novaRemoteVideo" autoplay playsinline></video>
+
+      <video id="novaLocalVideo" autoplay muted playsinline></video>
+
+      <div id="novaAudioAvatar" class="nova-call-avatar">N</div>
+    </div>
+
+    <h2 id="novaActiveName">Пользователь</h2>
+    <p id="novaCallStatus">Соединение...</p>
+    <p id="novaCallTimer">00:00</p>
+
+    <div class="nova-call-controls">
+      <button type="button" id="novaMuteButton">🎙️<span>Микрофон</span></button>
+      <button type="button" id="novaCameraButton">📷<span>Камера</span></button>
+      <button type="button" id="novaSwitchCamera">↻<span>Камера</span></button>
+      <button type="button" id="novaEndCall" class="end">✕<span>Завершить</span></button>
+    </div>
+
+  </div>
+
+  <div id="novaOutgoingCall" class="nova-call-screen" hidden>
+    <div class="nova-call-avatar" id="novaOutgoingAvatar">N</div>
+    <h2 id="novaOutgoingName">Пользователь</h2>
+    <p id="novaOutgoingStatus">Вызов...</p>
+    <button type="button" id="novaCancelCall" class="nova-call-action reject">
+      ✕
+      <span>Отменить вызов</span>
+    </button>
+  </div>
+
+</div>
+
+</body>
+</html>
