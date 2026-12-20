@@ -313,56 +313,56 @@
     </section>
 
     <!-- GIFTS -->
-    <section class="page" id="gifts">
-      <button class="back-btn" onclick="showPage('settings')">
-        ← Назад
-      </button>
+    
+<section class="page" id="gifts">
+  <button class="back-btn" onclick="showPage('settings')">← Назад</button>
 
-      <div class="page-top">
-        <div>
-          <span class="eyebrow">NOVA COLLECTION</span>
-          <h2>Подарки</h2>
-          <p>Маленькие знаки внимания.</p>
-        </div>
-        <div class="gift-balance">
-          ✦ <span id="giftBalance">0</span>
-        </div>
-      </div>
+  <div class="nova-gift-header">
+    <div>
+      <span class="eyebrow">NOVA COLLECTION</span>
+      <h2>Магазин подарков</h2>
+      <p>Выбирай подарки и отправляй их друзьям.</p>
+    </div>
+    <div class="nova-gift-balance">
+      <span>✦</span>
+      <b id="giftBalance">0</b>
+      <small>NOV</small>
+    </div>
+  </div>
 
-      <div class="gift-intro">
-        <h3>Подари немного<br><span>волшебства.</span></h3>
-      </div>
+  <div class="nova-gift-banner">
+    <span>ТВОЯ КОЛЛЕКЦИЯ</span>
+    <h3>Подарки, которые<br>говорят за тебя.</h3>
+    <p>Собирай редкие экземпляры и делись ими.</p>
+  </div>
 
-      <div class="gift-grid">
-        <div class="gift-card">
-          <div class="gift-icon">🌹</div>
-          <b>Роза</b>
-          <p>50 НОВ</p>
-          <button onclick="buyGift('Роза',50)">Выбрать</button>
-        </div>
+  <div class="nova-gift-section-title">
+    <h3>Магазин</h3>
+    <span>12 подарков</span>
+  </div>
 
-        <div class="gift-card">
-          <div class="gift-icon">💜</div>
-          <b>Сердце</b>
-          <p>100 НОВ</p>
-          <button onclick="buyGift('Сердце',100)">Выбрать</button>
-        </div>
+  <div class="nova-gift-tabs">
+    <button class="active" data-gift-filter="all" onclick="filterGiftCollection('all', this)">Все</button>
+    <button data-gift-filter="christmas" onclick="filterGiftCollection('christmas', this)">Новый год</button>
+    <button data-gift-filter="cats" onclick="filterGiftCollection('cats', this)">Кошки</button>
+    <button data-gift-filter="cars" onclick="filterGiftCollection('cars', this)">Машины</button>
+    <button data-gift-filter="deer" onclick="filterGiftCollection('deer', this)">Олени</button>
+  </div>
 
-        <div class="gift-card">
-          <div class="gift-icon">👑</div>
-          <b>Корона</b>
-          <p>500 НОВ</p>
-          <button onclick="buyGift('Корона',500)">Выбрать</button>
-        </div>
+  <div id="giftStoreGrid" class="nova-gift-grid">
+    <p class="nova-gift-loading">Загружаем подарки...</p>
+  </div>
 
-        <div class="gift-card">
-          <div class="gift-icon">💎</div>
-          <b>Алмаз</b>
-          <p>1 000 НОВ</p>
-          <button onclick="buyGift('Алмаз',1000)">Выбрать</button>
-        </div>
-      </div>
-    </section>
+  <div class="nova-gift-section-title nova-inventory-heading">
+    <h3>Мои подарки</h3>
+    <span id="myGiftCount">0 шт.</span>
+  </div>
+
+  <div id="myGiftInventory" class="nova-inventory">
+    <p class="nova-gift-loading">Загружаем коллекцию...</p>
+  </div>
+</section>
+
 
     <!-- AUTH -->
     <section class="page" id="register">
