@@ -1171,5 +1171,21 @@ $("contactSearch").addEventListener("input",() => {
 })();
 initialize();
 </script>
+  
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      await navigator.serviceWorker.register(
+        "/GlebNova-/service-worker.js",
+        { scope: "/GlebNova-/" }
+      );
+      console.log("Novagramm: Service Worker подключён");
+    } catch (error) {
+      console.error("Ошибка Service Worker:", error);
+    }
+  });
+}
+</script>
 </body>
 </html>
