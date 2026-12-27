@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novagramm VAPID Generator</title>
+</head>
+<body style="background:#0b1020;color:white;font:16px Arial;padding:20px">
+<h2>Novagramm — VAPID Generator</h2>
+<p>Генерация происходит локально в браузере.</p>
+<button id="generate">Создать ключи</button>
+<h3>Public key</h3>
+<textarea id="pub" readonly style="width:100%;height:75px"></textarea>
+<h3>Private key — секретный!</h3>
+<textarea id="priv" readonly style="width:100%;height:75px"></textarea>
+<script>
+function decode(s) {
+  return Uint8Array.from(
+    atob(s.replace(/-/g,"+").replace(/_/g,"/")),
+    c => c.charCodeAt(0)
+  );
+}
+function encode(bytes) {
+  let s = "";
+  bytes.forEach(b => s += String.fromCharCode(b));
+  return btoa(s).replace(/\+/g,"-")
+    .replace(/\//g,"_").replace(/=+$/,"");
+}
+document.getElementById("generate").onclick = async () => {
+  const pair = await crypto.subtle.generateKey(
+    {name:"ECDSA",namedCurve:"P-256"},
+    true,["sign","verify"]
+  );
+  const jwk = await crypto.subtle.exportKey("jwk",pair.privateKey);
+  const x = decode(jwk.x);
+  const y = decode(jwk.y);
+  const raw = new Uint8Array(65);
+  raw[0] = 4;
+  raw.set(x,1);
+  raw.set(y,33);
+  document.getElementById("pub").value = encode(raw);
+  document.getElementById("priv").value = jwk.d;
+};
+</script>
+</body>
+</html>
