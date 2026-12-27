@@ -1,670 +1,1175 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111116">
-  <title>NOVA — Messenger</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#080d1b">
+<title>Novagramm</title>
+<style>
+:root {
+  --bg:#080d1b;
+  --panel:rgba(18,29,51,.91);
+  --blue:#398cff;
+  --text:#f4f7ff;
+  --muted:#8795af;
+  --border:rgba(255,255,255,.1);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  background:radial-gradient(ellipse at 50% -10%,#1b3158,#0b1223 50%,#070b16);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+button,input{font:inherit}
+button{cursor:pointer}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1;max-width:650px;margin:auto;padding:15px 15px 110px;min-height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;padding:10px 3px 22px}
+.logo{font-size:26px;font-weight:850;letter-spacing:-1px;background:linear-gradient(90deg,#fff,#65caff,#a0a0ff);color:transparent;background-clip:text}
+.status{font-size:11px;color:var(--muted)}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:23px;margin:5px 0 18px}
+h3{font-size:16px;margin:0 0 12px}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:17px;margin-bottom:14px;backdrop-filter:blur(16px);box-shadow:0 8px 30px #0003}
+.field{width:100%;padding:14px;margin:6px 0;border-radius:13px;border:1px solid var(--border);outline:none;background:#0b1427;color:white}
+.field:focus{border-color:var(--blue)}
+.primary{width:100%;border:0;border-radius:13px;padding:14px;color:white;font-weight:700;background:linear-gradient(100deg,#2879ed,#655bff);margin-top:8px}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{border:1px solid var(--border);background:#1a2944;color:white;border-radius:12px;padding:11px 14px}
+.danger{background:#642b3a}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.row{display:flex;align-items:center;gap:12px}
+.between{justify-content:space-between}
+.avatar{width:48px;height:48px;flex-shrink:0;border-radius:50%;object-fit:cover;background:linear-gradient(135deg,#2679ed,#8b62ff);display:flex;align-items:center;justify-content:center;font-weight:800;color:white}
+.avatar.big{width:88px;height:88px;font-size:27px}
+.person{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);cursor:pointer}
+.person:last-child{border-bottom:0}
+.person-info{flex:1;min-width:0}
+.person-name{font-weight:700}
+.person-sub{font-size:12px;color:var(--muted);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.verified{display:inline-flex;align-items:center;justify-content:center;margin-left:5px;width:17px;height:17px;border-radius:50%;font-size:11px;color:white;background:#2998ff;vertical-align:middle}
+.bottom-nav{position:fixed;z-index:10;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100% - 26px);max-width:620px;display:flex;justify-content:space-around;padding:9px 5px;border-radius:24px;background:rgba(17,27,48,.9);border:1px solid rgba(115,165,255,.2);box-shadow:0 8px 35px #0009,0 0 22px #2879ed22;backdrop-filter:blur(22px)}
+.nav-btn{flex:1;border:0;background:transparent;color:#8190ad;padding:7px 2px;border-radius:16px;font-size:10px}
+.nav-btn span{display:block;font-size:20px;margin-bottom:4px}
+.nav-btn.active{color:#fff;background:linear-gradient(135deg,#2879ed55,#7561ff44);box-shadow:0 0 18px #398cff35}
+#authScreen{max-width:440px;margin:40px auto;position:relative;z-index:1;padding:0 15px}
+#authScreen .logo{text-align:center;font-size:34px;margin-bottom:25px}
+#chatWindow{display:none}
+#chatMessages{height:45vh;min-height:240px;overflow-y:auto;padding:8px 2px;display:flex;flex-direction:column;gap:9px}
+.message{max-width:83%;padding:11px 13px;border-radius:16px;background:#1b2942;align-self:flex-start;overflow-wrap:anywhere}
+.message.mine{align-self:flex-end;background:linear-gradient(130deg,#246bd0,#514bb4)}
+.message time{display:block;font-size:10px;opacity:.65;margin-top:5px}
+.message img{max-width:100%;border-radius:12px;display:block}
+.message audio{max-width:100%;width:230px;height:38px}
+.chat-compose{display:flex;gap:7px;align-items:center;margin-top:10px}
+.chat-compose .field{margin:0;min-width:0}
+.icon-btn{border:1px solid var(--border);background:#1a2944;color:white;border-radius:12px;width:43px;height:43px;flex-shrink:0;font-size:18px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:13px}
+#toast{position:fixed;z-index:30;bottom:95px;left:50%;transform:translateX(-50%);background:#182945;border:1px solid #ffffff20;color:white;padding:12px 17px;border-radius:13px;font-size:13px;max-width:90%;display:none;text-align:center;box-shadow:0 5px 25px #0008}
+.hidden{display:none!important}
+label{font-size:12px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--border);margin:15px 0}
+/* Дополнительные элементы звонков */
+.call-video{width:100%;max-height:260px;object-fit:cover;border-radius:15px;background:#050914;margin-top:10px}
+.call-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.call-actions button{flex:1;min-width:105px}
+</style>
 </head>
-
 <body>
-<div class="app">
-
-  <header class="header">
-    <div class="brand">
-      <div class="logo">N</div>
-      <div>
-        <h1>NOVA</h1>
-        <p>YOUR WORLD</p>
-      </div>
-    </div>
-
-    <div class="header-balance">
-      <span>✦</span>
-      <b id="headerBalance">0</b>
-      <small>НОВ</small>
-    </div>
+<canvas id="snow"></canvas>
+<div id="toast"></div>
+<div id="authScreen">
+  <div class="logo">Novagramm</div>
+  <div class="panel">
+    <h2 id="authTitle">Подключение...</h2>
+    <input class="field" id="authEmail" type="email" placeholder="Email" autocomplete="email">
+    <input class="field" id="authPassword" type="password" placeholder="Пароль" autocomplete="current-password">
+    <button class="primary" id="authSubmit" disabled>Подключение...</button>
+    <button class="secondary" style="width:100%;margin-top:10px" id="authSwitch" disabled>Создать аккаунт</button>
+    <p class="muted small" id="authHint">Подключаем Novagramm...</p>
+  </div>
+</div>
+<div id="app" class="hidden">
+  <header>
+    <div class="logo">Novagramm</div>
+    <div class="status" id="connectionStatus">В сети</div>
   </header>
-
-  <main>
-
-    
-<!-- CHATS -->
-<section class="page active" id="chats">
-  <div class="page-top">
-    <div>
-      <span class="eyebrow">YOUR CONNECTIONS</span>
-      <h2>Сообщения</h2>
-      <p>Твои люди всегда рядом.</p>
+  <section class="page active" id="page-chats">
+    <h2>Чаты</h2>
+    <div class="panel">
+      <div id="chatList"><div class="empty">Загрузка...</div></div>
     </div>
-    <button class="round-btn" onclick="notify('Поиск скоро появится')">⌕</button>
-  </div>
-
-  <input class="search" id="chatSearch"
-    placeholder="Найти пользователя по username..."
-    oninput="filterChats()">
-
-  <div class="chat-list" id="chatList">
-    <p class="empty-chats">Здесь пока нет переписок</p>
-
-    <button class="chat-item" onclick="openChat('Александр')">
-      <div class="chat-avatar purple">А</div>
-      <div class="chat-info">
-        <b>Александр</b>
-        <p>Привет! Как дела?</p>
-      </div>
-      <div class="chat-time">21:32 <span>2</span></div>
-    </button>
-
-    <button class="chat-item" onclick="openChat('Мария')">
-      <div class="chat-avatar pink">М</div>
-      <div class="chat-info">
-        <b>Мария</b>
-        <p>Отправила тебе подарок</p>
-      </div>
-      <div class="chat-time">20:48 <span>1</span></div>
-    </button>
-
-    <button class="chat-item" onclick="openChat('Даниил')">
-      <div class="chat-avatar blue">Д</div>
-      <div class="chat-info">
-        <b>Даниил</b>
-        <p>Увидимся завтра!</p>
-      </div>
-      <div class="chat-time">19:15</div>
-    </button>
-
-    <button class="chat-item" onclick="openChat('NOVA Community')">
-      <div class="chat-avatar gold">N</div>
-      <div class="chat-info">
-        <b>NOVA Community</b>
-        <p>Добро пожаловать!</p>
-      </div>
-      <div class="chat-time">Вчера</div>
-    </button>
-  </div>
-
-  <div class="section-title">
-  <h3>Мои каналы</h3>
-</div>
-<div id="channelChatsList" class="channel-chats-list">
-  <p class="empty-chats">Здесь появятся твои каналы.</p>
-</div>
-  
-  <div class="chats-footer">
-    <span class="status-dot"></span>
-    NOVA MESSENGER
-  </div>
-</section>
-
-    
-<!-- CHANNELS -->
-<section class="page" id="channels">
-  <div class="page-top">
-    <div>
-      <span class="eyebrow">NOVA BROADCAST</span>
-      <h2>Каналы</h2>
-      <p>Новости, идеи и интересные люди.</p>
-    </div>
-    <button class="round-btn" onclick="showPage('channelCreate')">＋</button>
-  </div>
-
-  <input
-    class="search"
-    id="channelSearch"
-    placeholder="Найти канал..."
-    oninput="filterChannels()">
-
-  <div class="channel-actions">
-    <button class="auth-submit" onclick="showPage('channelCreate')">
-      ＋ Создать канал
-    </button>
-  </div>
-
-  <div class="channel-list" id="channelList">
-    <p class="empty-chats">Загрузка каналов...</p>
-  </div>
-</section>
-
-<!-- CREATE CHANNEL -->
-<section class="page" id="channelCreate">
-  <button class="back-btn" onclick="showPage('channels')">
-    ← Назад к каналам
-  </button>
-
-  <div class="page-top">
-    <div>
-      <span class="eyebrow">NOVA CREATOR</span>
-      <h2>Новый канал</h2>
-      <p>Создай собственное пространство.</p>
-    </div>
-  </div>
-
-  <form class="auth-form" id="channelCreateForm"
-    onsubmit="createChannel(event)">
-
-    <label>Название канала</label>
-    <input
-      id="channelTitle"
-      type="text"
-      placeholder="Например, NOVA NEWS"
-      maxlength="80"
-      required>
-
-    <label>Описание</label>
-    <textarea
-      id="channelDescription"
-      placeholder="Расскажи о своём канале..."
-      rows="4"></textarea>
-
-    <label>Тип канала</label>
-    <div class="channel-type-options">
-      <label class="channel-type">
-        <input type="radio" name="channelVisibility"
-          value="public" checked>
-        <span>
-          <b>Публичный</b>
-          <small>Можно найти через поиск</small>
-        </span>
-      </label>
-
-      <label class="channel-type">
-        <input type="radio" name="channelVisibility"
-          value="private">
-        <span>
-          <b>Приватный</b>
-          <small>Доступ по приглашению</small>
-        </span>
-      </label>
-    </div>
-
-    <button type="submit" class="auth-submit">
-      Создать канал →
-    </button>
-  </form>
-</section>
-
-    <!-- SETTINGS -->
-    <section class="page" id="settings">
-      <div class="page-top">
-        <div>
-          <span class="eyebrow">PERSONALIZATION</span>
-          <h2>Настройки</h2>
-          <p>Всё под твоим контролем.</p>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <span class="settings-label">АККАУНТ</span>
-
-        <button class="settings-item" onclick="showPage('profile')">
-          <span class="settings-icon">◉</span>
-          <span class="settings-text">
-            <b>Мой профиль</b>
-            <small>Личные данные и информация</small>
-          </span>
-          <span class="settings-arrow">›</span>
-        </button>
-
-        <button class="settings-item" onclick="showPage('register')">
-          <span class="settings-icon">＋</span>
-          <span class="settings-text">
-            <b>Аккаунт NOVA</b>
-            <small>Регистрация и вход</small>
-          </span>
-          <span class="settings-arrow">›</span>
-        </button>
-      </div>
-
-      <div class="settings-group">
-        <span class="settings-label">ПРИЛОЖЕНИЕ</span>
-
-        <button class="settings-item" onclick="notify('Уведомления скоро появятся')">
-          <span class="settings-icon">♧</span>
-          <span class="settings-text">
-            <b>Уведомления</b>
-            <small>Настройка оповещений</small>
-          </span>
-          <span class="settings-arrow">›</span>
-        </button>
-
-        <button class="settings-item" onclick="notify('Тема оформления: Dark')">
-          <span class="settings-icon">◐</span>
-          <span class="settings-text">
-            <b>Оформление</b>
-            <small>Тёмная тема NOVA</small>
-          </span>
-          <span class="settings-arrow">›</span>
-        </button>
-
-        <button class="settings-item" onclick="showPage('gifts')">
-          <span class="settings-icon">✧</span>
-          <span class="settings-text">
-            <b>Подарки</b>
-            <small>Коллекция и баланс НОВ</small>
-          </span>
-          <span class="settings-arrow">›</span>
-        </button>
-      </div>
-
-      <div class="settings-group">
-        <span class="settings-label">ИНФОРМАЦИЯ</span>
-
-        <button class="settings-item" onclick="notify('NOVA Messenger · Your world. Your people.')">
-          <span class="settings-icon">✦</span>
-          <span class="settings-text">
-            <b>О NOVA</b>
-            <small>Версия 0.6</small>
-          </span>
-          <span class="settings-arrow">›</span>
-        </button>
-      </div>
-    </section>
-
-    <!-- PROFILE -->
-    <section class="page" id="profile">
-      <div class="page-top">
-        <div>
-          <span class="eyebrow">YOUR IDENTITY</span>
-          <h2>Профиль</h2>
-          <p>Твоя страница в NOVA.</p>
-        </div>
-      </div>
-
-      <div class="profile-card">
-        <div class="profile-avatar" id="profileAvatar">N</div>
-        <h2 id="profileName">Гость</h2>
-        <p id="profileUsername">@guest</p>
-        <div class="user-id" id="profileId">NOVA ID · Не авторизован</div>
-
-        <div class="profile-balance">
-          <span>✦</span>
+    <div id="chatWindow" class="panel">
+      <div class="row between">
+        <div class="row">
+          <button class="secondary" id="backToChats">←</button>
           <div>
-            <small>ТВОЙ БАЛАНС</small>
-            <b id="profileBalance">0 НОВ</b>
+            <div id="chatTitle" class="person-name">Диалог</div>
+            <div id="chatUsername" class="small muted"></div>
           </div>
         </div>
+        <div class="row">
+          <button class="icon-btn" id="audioCallButton" title="Аудиозвонок">☎</button>
+          <button class="icon-btn" id="videoCallButton" title="Видеозвонок">▣</button>
+        </div>
       </div>
-
-      <div class="section-title">
-        <h3>Твой NOVA</h3>
+      <hr>
+      <div id="chatMessages"></div>
+      <div class="chat-compose">
+        <button class="icon-btn" id="photoButton">＋</button>
+        <input id="messageInput" class="field" placeholder="Сообщение...">
+        <button class="icon-btn" id="sendButton">➤</button>
+        <button class="icon-btn" id="voiceButton">🎙</button>
       </div>
-
-      <div class="profile-actions">
-        <button onclick="showPage('gifts')">
-          <span>✧</span>
-          <b>Подарки</b>
-          <small>Твоя коллекция</small>
-        </button>
-
-        <button onclick="showPage('settings')">
-          <span>⚙</span>
-          <b>Настройки</b>
-          <small>Управление аккаунтом</small>
-        </button>
+      <input type="file" id="photoInput" accept="image/*" class="hidden">
+    </div>
+  </section>
+  <section class="page" id="page-contacts">
+    <h2>Контакты</h2>
+    <div class="panel">
+      <input id="contactSearch" class="field" placeholder="Найти по нику или username">
+      <div id="contactResults"><div class="empty">Введи имя или username</div></div>
+    </div>
+  </section>
+  <section class="page" id="page-calls">
+    <h2>Звонки</h2>
+    <div class="panel">
+      <h3>Текущий звонок</h3>
+      <div id="callStatus" class="empty">Нет активного звонка.</div>
+      <video id="remoteVideo" class="call-video hidden" autoplay playsinline></video>
+      <video id="localVideo" class="call-video hidden" autoplay muted playsinline></video>
+      <div class="call-actions">
+        <button class="secondary danger hidden" id="endCallButton">Завершить звонок</button>
       </div>
-
-      <button class="auth-submit" id="logoutButton"
-        type="button" onclick="logoutUser()" style="display:none">
-        Выйти из аккаунта
-      </button>
-    </section>
-
-    <!-- GIFTS -->
-    
-<section class="page" id="gifts">
-  <button class="back-btn" onclick="showPage('settings')">← Назад</button>
-
-  <div class="nova-gift-header">
-    <div>
-      <span class="eyebrow">NOVA COLLECTION</span>
-      <h2>Магазин подарков</h2>
-      <p>Выбирай подарки и отправляй их друзьям.</p>
     </div>
-    <div class="nova-gift-balance">
-      <span>✦</span>
-      <b id="giftBalance">0</b>
-      <small>NOV</small>
-    </div>
-  </div>
-
-  <div class="nova-gift-banner">
-    <span>ТВОЯ КОЛЛЕКЦИЯ</span>
-    <h3>Подарки, которые<br>говорят за тебя.</h3>
-    <p>Собирай редкие экземпляры и делись ими.</p>
-  </div>
-
-  <div class="nova-gift-section-title">
-    <h3>Магазин</h3>
-    <span>12 подарков</span>
-  </div>
-
-  <div class="nova-gift-tabs">
-    <button class="active" data-gift-filter="all" onclick="filterGiftCollection('all', this)">Все</button>
-    <button data-gift-filter="christmas" onclick="filterGiftCollection('christmas', this)">Новый год</button>
-    <button data-gift-filter="cats" onclick="filterGiftCollection('cats', this)">Кошки</button>
-    <button data-gift-filter="cars" onclick="filterGiftCollection('cars', this)">Машины</button>
-    <button data-gift-filter="deer" onclick="filterGiftCollection('deer', this)">Олени</button>
-  </div>
-
-  <div id="giftStoreGrid" class="nova-gift-grid">
-    <p class="nova-gift-loading">Загружаем подарки...</p>
-  </div>
-
-  <div class="nova-gift-section-title nova-inventory-heading">
-    <h3>Мои подарки</h3>
-    <span id="myGiftCount">0 шт.</span>
-  </div>
-
-  <div id="myGiftInventory" class="nova-inventory">
-    <p class="nova-gift-loading">Загружаем коллекцию...</p>
-  </div>
-</section>
-
-
-    <!-- AUTH -->
-    <section class="page" id="register">
-      <button class="back-btn" onclick="showPage('settings')">
-        ← Назад
-      </button>
-
-      <div class="auth-logo">N</div>
-
-      <div class="auth-heading">
-        <span class="eyebrow">JOIN THE NOVA WORLD</span>
-        <h2 id="authTitle">Создай свой<br><span>аккаунт.</span></h2>
-        <p id="authDescription">Твой мир и твои люди начинаются здесь.</p>
+    <div class="panel hidden" id="incomingCallPanel">
+      <h3>Входящий звонок</h3>
+      <div id="incomingCallText" class="muted small">Вам звонят</div>
+      <div class="call-actions">
+        <button class="primary" id="acceptCallButton">Принять</button>
+        <button class="secondary danger" id="rejectCallButton">Отклонить</button>
       </div>
-
-      <!-- REGISTRATION FORM -->
-      <form id="registerForm" class="auth-form"
-        onsubmit="registerUser(event)">
-
-        <label>Твоё имя</label>
-        <input id="regName" type="text"
-          placeholder="Например, Глеб" maxlength="30" required>
-
-        <label>Имя пользователя</label>
-        <input id="regUsername" type="text"
-          placeholder="username" minlength="3" maxlength="20"
-          pattern="[A-Za-z0-9_]+" required>
-
-        <label>Электронная почта</label>
-        <input id="regEmail" type="email"
-          placeholder="example@email.com" required>
-
-        <label>Пароль</label>
-        <input id="regPassword" type="password"
-          placeholder="Минимум 8 символов" minlength="8" required>
-
-        <button type="submit" class="auth-submit">
-          Создать аккаунт →
-        </button>
-
-        <p class="auth-note">
-          Создавая аккаунт, ты соглашаешься с правилами NOVA.
-        </p>
-      </form>
-
-      <!-- LOGIN FORM -->
-      <form id="loginForm" class="auth-form"
-        onsubmit="loginUser(event)" style="display:none">
-
-        <label>Электронная почта</label>
-        <input id="loginEmail" type="email"
-          placeholder="example@email.com" required>
-
-        <label>Пароль</label>
-        <input id="loginPassword" type="password"
-          placeholder="Твой пароль" required>
-
-        <button type="submit" class="auth-submit">
-          Войти в NOVA →
-        </button>
-      </form>
-
-      <button type="button" class="auth-switch"
-        id="authSwitch" onclick="toggleAuthMode()">
-        Уже есть аккаунт? Войти
-      </button>
-    </section>
-
-    
-<!-- CHANNEL DETAIL -->
-<section class="page" id="channelDetail">
-  <button class="back-btn" onclick="showPage('channels')">
-    ← Все каналы
-  </button>
-
-  <div class="conversation-heading">
-    <div class="chat-avatar gold" id="channelDetailAvatar">N</div>
-    <div>
-      <b id="channelDetailName">Название канала</b>
-      <small id="channelDetailDescription">Канал NOVA</small>
     </div>
-  </div>
-
-  <div class="messages" id="channelMessages"></div>
-
-  <div id="channelAdminPanel" hidden>
-    <div class="voice-recorder" id="channelVoiceRecorder" hidden>
-      <span id="channelVoiceTimer">00:00</span>
-      <audio id="channelVoicePreview" controls></audio>
-      <button type="button" id="channelCancelVoice">Отмена</button>
-      <button type="button" id="channelSendVoice">Отправить</button>
+    <div class="panel">
+      <div class="empty">Звонки доступны, когда оба пользователя находятся онлайн.</div>
     </div>
-
-    <form class="message-form" id="channelPostForm"
-      onsubmit="sendChannelPost(event)">
-      <button type="button" id="channelVoiceButton">🎙</button>
-
-      <input
-        id="channelPostInput"
-        placeholder="Опубликовать сообщение..."
-        autocomplete="off">
-
-      <button type="button"
-        onclick="document.getElementById('channelPhotoInput').click()">
-        ＋
-      </button>
-
-      <input type="file" id="channelPhotoInput"
-        accept="image/*" hidden>
-
-      <button type="submit">➤</button>
-    </form>
-  </div>
-
-  <div id="channelSubscriberPanel" hidden>
-    <p class="empty-chats">
-      Публиковать сообщения может только администратор.
-    </p>
-  </div>
-</section>
-
-    <!-- CHAT DETAIL -->
-    <section class="page" id="chatDetail">
-      <button class="back-btn" onclick="showPage('chats')">
-        ← Все сообщения
-      </button>
-
-
-<div class="conversation-heading nova-conversation-heading">
-
-  <div class="chat-avatar purple" id="detailAvatar">А</div>
-
-  <div class="nova-chat-user">
-    <b id="detailName">Александр</b>
-    <small>NOVA MESSENGER</small>
-  </div>
-
-  <div class="nova-chat-call-buttons">
-    <button type="button" id="novaAudioCallButton"
-      aria-label="Аудиозвонок">☎</button>
-
-    <button type="button" id="novaVideoCallButton"
-      aria-label="Видеозвонок">▣</button>
-  </div>
-
+  </section>
+  <section class="page" id="page-settings">
+    <h2>Настройки</h2>
+    <div class="panel">
+      <div class="row">
+        <img id="myAvatar" class="avatar big" alt="">
+        <div>
+          <div id="myDisplayName" class="person-name">Мой профиль</div>
+          <div id="myUsername" class="small muted"></div>
+        </div>
+      </div>
+      <hr>
+      <label>Отображаемое имя</label>
+      <input id="editDisplayName" class="field" placeholder="Твоё имя">
+      <label>Username без символа @</label>
+      <input id="editUsername" class="field" placeholder="username">
+      <label>Аватар</label>
+      <input id="avatarInput" class="field" type="file" accept="image/*">
+      <button class="primary" id="saveProfile">Сохранить профиль</button>
+      <p class="small muted">Галочка отображается, если is_verified = true в таблице profiles.</p>
+    </div>
+    <div class="panel">
+      <h3>Аккаунт</h3>
+      <button class="secondary danger" style="width:100%" id="logoutButton">Выйти из аккаунта</button>
+    </div>
+    <div class="small muted" style="text-align:center;padding:10px">Novagramm · версия 2.0</div>
+  </section>
 </div>
-
-
-<div class="messages" id="messages"></div>
-
- 
-<div class="voice-recorder" id="voiceRecorder" hidden>
-  <span id="voiceTimer">00:00</span>
-  <audio id="voicePreview" controls></audio>
-  <button type="button" id="cancelVoice">Отмена</button>
-  <button type="button" id="sendVoice">Отправить</button>
-</div>
-
-<form class="message-form" onsubmit="sendMessage(event)">
-  <button
-    type="button"
-    id="voiceButton"
-    class="voice-button"
-    aria-label="Записать голосовое">
-    🎙
-  </button>
-
-  <input
-    id="messageInput"
-    placeholder="Написать сообщение..."
-    autocomplete="off">
-
-  <button type="submit">➤</button>
-</form>
-
-    </section>
-
-  </main>
-
-  <!-- BOTTOM NAV -->
-
-<nav class="bottom-nav">
-  <button class="nav-item" data-page="settings"
-    onclick="showPage('settings')">
-    <span>⚙</span>
-    <small>Настройки</small>
-  </button>
-
-  <button class="nav-item selected" data-page="chats"
-    onclick="showPage('chats')">
-    <span>◉</span>
-    <small>Чаты</small>
-  </button>
-
-  <button class="nav-item" data-page="channels"
-    onclick="showPage('channels'); loadChannels()">
-    <span>▤</span>
-    <small>Каналы</small>
-  </button>
-
-  <button class="nav-item" data-page="profile"
-    onclick="showPage('profile')">
-    <span>◎</span>
-    <small>Профиль</small>
-  </button>
+<nav class="bottom-nav hidden" id="bottomNav">
+  <button class="nav-btn" data-page="contacts"><span>♙</span>Контакты</button>
+  <button class="nav-btn" data-page="calls"><span>☎</span>Звонки</button>
+  <button class="nav-btn active" data-page="chats"><span>▤</span>Чаты</button>
+  <button class="nav-btn" data-page="settings"><span>⚙</span>Настройки</button>
 </nav>
-
-      <!-- BOTTOM NAV -->
-  <nav class="bottom-nav">
-    <button class="nav-item" data-page="settings"
-      onclick="showPage('settings')">
-      <span>⚙</span>
-      <small>Настройки</small>
-    </button>
-
-  <button class="nav-item selected" data-page="chats"
-    onclick="showPage('chats'); updateChannelChats()">
-    <span>◉</span>
-    <small>Чаты</small>
-</button>
-
-    <button class="nav-item" data-page="channels"
-      onclick="showPage('channels'); loadChannels()">
-      <span>▤</span>
-      <small>Каналы</small>
-    </button>
-
-    <button class="nav-item" data-page="profile"
-      onclick="showPage('profile')">
-      <span>◎</span>
-      <small>Профиль</small>
-    </button>
-  </nav>
-
-</div>
-
-<div id="toast"></div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="script.js"></script>
-
-<!-- NOVA CALLS -->
-
-<div id="novaCallOverlay" class="nova-call-overlay" hidden>
-
-  <div class="nova-call-header">
-    <span class="nova-call-logo">NOVA</span>
-    <button type="button" id="novaCallClose" class="nova-call-close">×</button>
-  </div>
-
-  <div id="novaIncomingCall" class="nova-call-screen" hidden>
-    <div class="nova-call-avatar" id="novaIncomingAvatar">N</div>
-    <h2 id="novaIncomingName">Пользователь</h2>
-    <p id="novaIncomingType">Входящий звонок</p>
-
-    <div class="nova-call-actions">
-      <button type="button" id="novaRejectCall" class="nova-call-action reject">
-        ✕
-        <span>Отклонить</span>
-      </button>
-
-      <button type="button" id="novaAcceptCall" class="nova-call-action accept">
-        ✓
-        <span>Принять</span>
-      </button>
-    </div>
-  </div>
-
-  <div id="novaActiveCall" class="nova-call-screen" hidden>
-
-    <div class="nova-video-area">
-      <video id="novaRemoteVideo" autoplay playsinline></video>
-
-      <video id="novaLocalVideo" autoplay muted playsinline></video>
-
-      <div id="novaAudioAvatar" class="nova-call-avatar">N</div>
-    </div>
-
-    <h2 id="novaActiveName">Пользователь</h2>
-    <p id="novaCallStatus">Соединение...</p>
-    <p id="novaCallTimer">00:00</p>
-
-    <div class="nova-call-controls">
-      <button type="button" id="novaMuteButton">🎙️<span>Микрофон</span></button>
-      <button type="button" id="novaCameraButton">📷<span>Камера</span></button>
-      <button type="button" id="novaSwitchCamera">↻<span>Камера</span></button>
-      <button type="button" id="novaEndCall" class="end">✕<span>Завершить</span></button>
-    </div>
-
-  </div>
-
-  <div id="novaOutgoingCall" class="nova-call-screen" hidden>
-    <div class="nova-call-avatar" id="novaOutgoingAvatar">N</div>
-    <h2 id="novaOutgoingName">Пользователь</h2>
-    <p id="novaOutgoingStatus">Вызов...</p>
-    <button type="button" id="novaCancelCall" class="nova-call-action reject">
-      ✕
-      <span>Отменить вызов</span>
-    </button>
-  </div>
-
-</div>
-
+<script type="module">
+/* ВСТАВЬ СВОЙ ПУБЛИЧНЫЙ SUPABASE ANON KEY В ПУСТЫЕ КАВЫЧКИ */
+const SUPABASE_URL = "https://eepthcmoabbwhvwgvyff.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVlcHRoY21vYWJid2h2d2d2eWZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3MDYxMzIsImV4cCI6MjExMzI4MjEzMn0.Hvyz-lpQDTPItn4sm0F4yk7NX10ivrQp1YzpcKgcL50";
+let supabaseClient = null;
+let currentUser = null;
+let myProfile = null;
+let activeContact = null;
+let realtimeChannel = null;
+let inboundCallChannel = null;
+let recorder = null;
+let recordedChunks = [];
+let recording = false;
+let recordingPeerId = null;
+let authMode = "login";
+let toastTimer;
+let peerConnection = null;
+let localStream = null;
+let remoteStream = null;
+let callPeerId = null;
+let callKind = "audio";
+let incomingCall = null;
+let pendingCandidates = [];
+let signalChannels = new Map();
+let callBusy = false;
+const $ = id => document.getElementById(id);
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.style.display = "none", 4000);
+}
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[ch]));
+}
+function verifiedMark(profile) {
+  return profile?.is_verified
+    ? '<span class="verified" title="Подтверждённый аккаунт">✓</span>'
+    : "";
+}
+function initials(name) {
+  return (name || "?").trim().slice(0,1).toUpperCase();
+}
+async function avatarURL(path) {
+  if (!path) return "";
+  if (String(path).startsWith("http")) return path;
+  const {data,error} = await supabaseClient.storage
+    .from("avatars").createSignedUrl(path,3600);
+  if (error) {
+    console.warn("Avatar storage:",error.message);
+    return "";
+  }
+  return data?.signedUrl || "";
+}
+function showAvatar(element,url) {
+  if (!element) return;
+  if (url) {
+    element.src = url;
+    element.style.display = "block";
+  } else {
+    element.removeAttribute("src");
+    element.style.display = "none";
+  }
+}
+function switchPage(page) {
+  document.querySelectorAll(".page").forEach(el => el.classList.remove("active"));
+  $("page-"+page).classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(el =>
+    el.classList.toggle("active",el.dataset.page === page)
+  );
+  if (page !== "chats") closeChatWindow();
+  if (page === "settings") loadMyProfile();
+  if (page === "calls") updateCallUI();
+}
+function showMain() {
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("bottomNav").classList.remove("hidden");
+}
+function showAuth() {
+  $("authScreen").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  $("bottomNav").classList.add("hidden");
+}
+function updateAuthMode() {
+  const login = authMode === "login";
+  $("authTitle").textContent = login ? "Вход" : "Регистрация";
+  $("authSubmit").textContent = login ? "Войти" : "Создать аккаунт";
+  $("authSwitch").textContent = login ? "Создать аккаунт" : "Уже есть аккаунт? Войти";
+  $("authHint").textContent = login
+    ? "Войди в свой аккаунт Novagramm."
+    : "После регистрации подтверди email, если Supabase запросит подтверждение.";
+}
+async function handleAuth() {
+  if (!supabaseClient) {
+    toast("Supabase ещё не подключён. Обнови страницу.");
+    return;
+  }
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  if (!email || !password) return toast("Заполни email и пароль.");
+  if (password.length < 6) return toast("Пароль должен содержать минимум 6 символов.");
+  $("authSubmit").disabled = true;
+  try {
+    let result;
+    if (authMode === "login") {
+      result = await supabaseClient.auth.signInWithPassword({email,password});
+    } else {
+      result = await supabaseClient.auth.signUp({email,password});
+    }
+    if (result.error) throw result.error;
+    if (authMode === "register" && !result.data.session) {
+      toast("Аккаунт создан. Проверь почту для подтверждения email.");
+      return;
+    }
+    currentUser = result.data.user;
+    await startApp();
+  } catch (error) {
+    toast("Ошибка входа: " + error.message);
+  } finally {
+    $("authSubmit").disabled = false;
+  }
+}
+async function ensureProfile() {
+  const {data,error} = await supabaseClient.from("profiles")
+    .select("*").eq("id",currentUser.id).maybeSingle();
+  if (error) throw error;
+  if (!data) {
+    const baseName = currentUser.email?.split("@")[0] || "user";
+    const username = baseName.replace(/[^a-zA-Z0-9_]/g,"").toLowerCase() || "user";
+    const {error:insertError} = await supabaseClient.from("profiles").insert({
+      id:currentUser.id,
+      display_name:baseName,
+      username
+    });
+    if (insertError) throw insertError;
+  }
+}
+async function startApp() {
+  currentUser = (await supabaseClient.auth.getUser()).data.user;
+  if (!currentUser) return showAuth();
+  try {
+    await ensureProfile();
+    showMain();
+    $("connectionStatus").textContent = "В сети";
+    await loadMyProfile();
+    await loadChatList();
+    subscribeRealtime();
+    await setupIncomingCalls();
+  } catch (error) {
+    toast("Не удалось загрузить профиль: " + error.message);
+  }
+}
+async function loadMyProfile() {
+  if (!currentUser) return;
+  const {data,error} = await supabaseClient.from("profiles")
+    .select("*").eq("id",currentUser.id).single();
+  if (error) {
+    toast("Ошибка профиля: " + error.message);
+    return;
+  }
+  myProfile = data;
+  $("myDisplayName").innerHTML = escapeHTML(data.display_name || "Без имени") + verifiedMark(data);
+  $("myUsername").textContent = data.username ? "@"+data.username : "";
+  $("editDisplayName").value = data.display_name || "";
+  $("editUsername").value = data.username || "";
+  const url = await avatarURL(data.avatar_url);
+  showAvatar($("myAvatar"),url);
+}
+async function saveProfile() {
+  const displayName = $("editDisplayName").value.trim();
+  const username = $("editUsername").value.trim().replace(/^@/,"");
+  if (!displayName || !username) return toast("Заполни имя и username.");
+  if (!/^[a-zA-Z0-9_]{3,30}$/.test(username))
+    return toast("Username: 3–30 символов, латиница, цифры и _.");
+  try {
+    const {data:existing,error:searchError} = await supabaseClient.from("profiles")
+      .select("id").ilike("username",username).neq("id",currentUser.id).limit(1);
+    if (searchError) throw searchError;
+    if (existing?.length) return toast("Этот username уже занят.");
+    const {error} = await supabaseClient.from("profiles")
+      .update({display_name:displayName,username}).eq("id",currentUser.id);
+    if (error) throw error;
+    const file = $("avatarInput").files[0];
+    if (file) {
+      if (!file.type.startsWith("image/")) return toast("Выбери изображение.");
+      const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+      const path = currentUser.id+"/"+Date.now()+"."+ext;
+      const {error:uploadError} = await supabaseClient.storage
+        .from("avatars").upload(path,file,{upsert:true,contentType:file.type});
+      if (uploadError) throw uploadError;
+      const {error:updateError} = await supabaseClient.from("profiles")
+        .update({avatar_url:path}).eq("id",currentUser.id);
+      if (updateError) throw updateError;
+    }
+    $("avatarInput").value = "";
+    await loadMyProfile();
+    toast("Профиль сохранён.");
+  } catch (error) {
+    toast("Ошибка профиля: " + error.message);
+  }
+}
+async function searchContacts() {
+  const query = $("contactSearch").value.trim();
+  const output = $("contactResults");
+  if (query.length < 2) {
+    output.innerHTML = '<div class="empty">Введи минимум 2 символа</div>';
+    return;
+  }
+  output.innerHTML = '<div class="empty">Поиск...</div>';
+  try {
+    const safe = query.replace(/[%_,]/g,"");
+    const {data,error} = await supabaseClient.from("profiles")
+      .select("id,display_name,username,avatar_url,is_verified")
+      .or("username.ilike.%"+safe+"%,display_name.ilike.%"+safe+"%")
+      .neq("id",currentUser.id).limit(30);
+    if (error) throw error;
+    if (!data?.length) {
+      output.innerHTML = '<div class="empty">Пользователи не найдены</div>';
+      return;
+    }
+    output.innerHTML = "";
+    for (const person of data) {
+      const item = document.createElement("div");
+      item.className = "person";
+      item.innerHTML = `
+        <div class="avatar">${escapeHTML(initials(person.display_name))}</div>
+        <div class="person-info">
+          <div class="person-name">${escapeHTML(person.display_name || "Без имени")}${verifiedMark(person)}</div>
+          <div class="person-sub">@${escapeHTML(person.username || "")}</div>
+        </div>`;
+      const url = await avatarURL(person.avatar_url);
+      if (url) {
+        const img = document.createElement("img");
+        img.className = "avatar";
+        img.src = url;
+        item.querySelector(".avatar").replaceWith(img);
+      }
+      item.addEventListener("click",() => openChat(person));
+      output.appendChild(item);
+    }
+  } catch (error) {
+    output.innerHTML = '<div class="empty">Ошибка поиска: '+escapeHTML(error.message)+'</div>';
+  }
+}
+function closeChatWindow() {
+  activeContact = null;
+  $("chatWindow").style.display = "none";
+  $("chatList").parentElement.style.display = "block";
+}
+async function openChat(person) {
+  activeContact = person;
+  $("chatTitle").innerHTML = escapeHTML(person.display_name || "Без имени") + verifiedMark(person);
+  $("chatUsername").textContent = person.username ? "@"+person.username : "";
+  switchPage("chats");
+  activeContact = person;
+  $("chatList").parentElement.style.display = "none";
+  $("chatWindow").style.display = "block";
+  $("chatMessages").innerHTML = '<div class="empty">Загрузка сообщений...</div>';
+  await loadMessages();
+}
+async function loadChatList() {
+  const output = $("chatList");
+  try {
+    const {data,error} = await supabaseClient.from("messages")
+      .select("sender_id,receiver_id,content,created_at,message_type,audio_path")
+      .or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id)
+      .order("created_at",{ascending:false}).limit(150);
+    if (error) throw error;
+    const ids = [...new Set((data || []).map(m =>
+      m.sender_id === currentUser.id ? m.receiver_id : m.sender_id
+    ))];
+    if (!ids.length) {
+      output.innerHTML = '<div class="empty">Здесь появятся твои диалоги. Найди пользователей в разделе «Контакты».</div>';
+      return;
+    }
+    const {data:profiles,error:profileError} = await supabaseClient.from("profiles")
+      .select("id,display_name,username,avatar_url,is_verified").in("id",ids);
+    if (profileError) throw profileError;
+    output.innerHTML = "";
+    for (const id of ids) {
+      const person = profiles.find(p => p.id === id);
+      if (!person) continue;
+      const last = data.find(m => m.sender_id === id || m.receiver_id === id);
+      const preview = last?.message_type === "audio"
+        ? "Голосовое сообщение"
+        : last?.message_type === "image" ? "Фото" : last?.content || "";
+      const item = document.createElement("div");
+      item.className = "person";
+      item.innerHTML = `
+        <div class="avatar">${escapeHTML(initials(person.display_name))}</div>
+        <div class="person-info">
+          <div class="person-name">${escapeHTML(person.display_name || "Без имени")}${verifiedMark(person)}</div>
+          <div class="person-sub">${escapeHTML(preview)}</div>
+        </div>`;
+      const url = await avatarURL(person.avatar_url);
+      if (url) {
+        const img = document.createElement("img");
+        img.className = "avatar";
+        img.src = url;
+        item.querySelector(".avatar").replaceWith(img);
+      }
+      item.addEventListener("click",() => openChat(person));
+      output.appendChild(item);
+    }
+  } catch (error) {
+    output.innerHTML = '<div class="empty">Ошибка загрузки чатов: '+escapeHTML(error.message)+'</div>';
+  }
+}
+async function loadMessages() {
+  if (!activeContact) return;
+  const output = $("chatMessages");
+  const {data,error} = await supabaseClient.from("messages")
+    .select("*")
+    .or(
+      "and(sender_id.eq."+currentUser.id+",receiver_id.eq."+activeContact.id+"),"+
+      "and(sender_id.eq."+activeContact.id+",receiver_id.eq."+currentUser.id+")"
+    )
+    .order("created_at",{ascending:true}).limit(200);
+  if (error) {
+    output.innerHTML = '<div class="empty">Ошибка сообщений: '+escapeHTML(error.message)+'</div>';
+    return;
+  }
+  output.innerHTML = "";
+  for (const message of data || []) {
+    const mine = message.sender_id === currentUser.id;
+    const bubble = document.createElement("div");
+    bubble.className = "message"+(mine ? " mine" : "");
+    if (message.message_type === "image") {
+      const url = await mediaURL("nova-chat-media",message.audio_path || message.content);
+      if (url) {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Фото";
+        bubble.appendChild(img);
+      } else {
+        bubble.textContent = "Не удалось загрузить фото.";
+      }
+    } else if (message.message_type === "audio") {
+      const url = await mediaURL("voice-messages",message.audio_path);
+      if (url) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = url;
+        bubble.appendChild(audio);
+      } else {
+        bubble.textContent = "Не удалось загрузить голосовое. Проверь доступ к voice-messages.";
+      }
+    } else {
+      bubble.textContent = message.content || "";
+    }
+    const time = document.createElement("time");
+    time.textContent = new Date(message.created_at).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+    bubble.appendChild(time);
+    output.appendChild(bubble);
+  }
+  output.scrollTop = output.scrollHeight;
+}
+async function mediaURL(bucket,path) {
+  if (!path) return "";
+  if (String(path).startsWith("http")) return path;
+  const {data,error} = await supabaseClient.storage.from(bucket).createSignedUrl(path,3600);
+  if (error) {
+    console.warn("Storage error:",bucket,error.message);
+    return "";
+  }
+  return data?.signedUrl || "";
+}
+async function sendMessage() {
+  if (!activeContact) return toast("Сначала открой диалог.");
+  const input = $("messageInput");
+  const content = input.value.trim();
+  if (!content) return;
+  $("sendButton").disabled = true;
+  try {
+    const {error} = await supabaseClient.from("messages").insert({
+      sender_id:currentUser.id,
+      receiver_id:activeContact.id,
+      content,
+      message_type:"text"
+    });
+    if (error) throw error;
+    input.value = "";
+    await loadMessages();
+    await loadChatList();
+  } catch (error) {
+    toast("Сообщение не отправлено: "+error.message);
+  } finally {
+    $("sendButton").disabled = false;
+  }
+}
+async function sendPhoto(file) {
+  if (!activeContact || !file) return;
+  if (!file.type.startsWith("image/")) return toast("Выбери изображение.");
+  try {
+    const ext = file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+    const path = currentUser.id+"/"+Date.now()+"."+ext;
+    const {error:uploadError} = await supabaseClient.storage
+      .from("nova-chat-media").upload(path,file,{contentType:file.type});
+    if (uploadError) throw uploadError;
+    const {error} = await supabaseClient.from("messages").insert({
+      sender_id:currentUser.id,
+      receiver_id:activeContact.id,
+      content:path,
+      audio_path:path,
+      message_type:"image"
+    });
+    if (error) throw error;
+    await loadMessages();
+    await loadChatList();
+  } catch (error) {
+    toast("Фото не отправлено: "+error.message);
+  }
+}
+async function toggleVoice() {
+  if (!activeContact) return toast("Сначала открой диалог.");
+  if (recording) {
+    recorder.stop();
+    recording = false;
+    $("voiceButton").textContent = "🎙";
+    return;
+  }
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    return toast("Запись голосовых не поддерживается этим браузером.");
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    recordedChunks = [];
+    recordingPeerId = activeContact.id;
+    let options = {};
+    if (MediaRecorder.isTypeSupported("audio/mp4")) options.mimeType = "audio/mp4";
+    else if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) options.mimeType = "audio/webm;codecs=opus";
+    else if (MediaRecorder.isTypeSupported("audio/webm")) options.mimeType = "audio/webm";
+    recorder = new MediaRecorder(stream,options);
+    recorder.ondataavailable = event => {
+      if (event.data.size > 0) recordedChunks.push(event.data);
+    };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(track => track.stop());
+      const type = recorder.mimeType || "audio/webm";
+      const blob = new Blob(recordedChunks,{type});
+      if (blob.size) await uploadVoice(blob,type,recordingPeerId);
+    };
+    recorder.start();
+    recording = true;
+    $("voiceButton").textContent = "■";
+    toast("Идёт запись. Нажми ■, чтобы отправить.");
+  } catch (error) {
+    toast("Нет доступа к микрофону: "+error.message);
+  }
+}
+async function uploadVoice(blob,type,peerId) {
+  try {
+    const ext = type.includes("mp4") ? "m4a" : "webm";
+    const path = currentUser.id+"/"+Date.now()+"."+ext;
+    const {error:uploadError} = await supabaseClient.storage
+      .from("voice-messages").upload(path,blob,{contentType:type});
+    if (uploadError) throw uploadError;
+    const {error} = await supabaseClient.from("messages").insert({
+      sender_id:currentUser.id,
+      receiver_id:peerId,
+      content:"Голосовое сообщение",
+      audio_path:path,
+      message_type:"audio"
+    });
+    if (error) throw error;
+    if (activeContact?.id === peerId) await loadMessages();
+    await loadChatList();
+    toast("Голосовое отправлено.");
+  } catch (error) {
+    toast("Не удалось отправить голосовое: "+error.message);
+  }
+}
+function subscribeRealtime() {
+  if (realtimeChannel) supabaseClient.removeChannel(realtimeChannel);
+  realtimeChannel = supabaseClient.channel("novagramm-"+currentUser.id)
+    .on("postgres_changes",{
+      event:"INSERT",schema:"public",table:"messages"
+    },async payload => {
+      const m = payload.new;
+      if (m.sender_id === currentUser.id || m.receiver_id === currentUser.id) {
+        await loadChatList();
+        if (activeContact &&
+          (m.sender_id === activeContact.id || m.receiver_id === activeContact.id)) {
+          await loadMessages();
+        }
+      }
+    }).subscribe();
+}
+/* ---------------- ЗВОНКИ ---------------- */
+/* Каждый пользователь постоянно слушает свой канал:
+   nova-call-USER_ID. Сигналы отправляются в канал получателя. */
+async function setupIncomingCalls() {
+  if (!currentUser) return;
+  if (inboundCallChannel) {
+    await supabaseClient.removeChannel(inboundCallChannel);
+  }
+  inboundCallChannel = supabaseClient
+    .channel("nova-call-"+currentUser.id)
+    .on("broadcast",{event:"signal"},async ({payload}) => {
+      await handleCallSignal(payload);
+    })
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        console.log("Канал входящих звонков подключён.");
+      }
+    });
+}
+async function getSignalChannel(userId) {
+  if (signalChannels.has(userId)) return signalChannels.get(userId);
+  const channel = supabaseClient.channel("nova-call-"+userId);
+  signalChannels.set(userId,channel);
+  await new Promise((resolve,reject) => {
+    const timeout = setTimeout(() => reject(new Error("Не удалось подключить канал звонка.")),10000);
+    channel.subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        clearTimeout(timeout);
+        resolve();
+      }
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        clearTimeout(timeout);
+        reject(new Error("Канал звонка недоступен."));
+      }
+    });
+  });
+  return channel;
+}
+async function sendCallSignal(userId,type,data={}) {
+  const channel = await getSignalChannel(userId);
+  const result = await channel.send({
+    type:"broadcast",
+    event:"signal",
+    payload:{
+      from:currentUser.id,
+      type,
+      data
+    }
+  });
+  if (result !== "ok" && result?.status !== "ok") {
+    console.warn("Signal send result:",result);
+  }
+}
+function createPeerConnection() {
+  const pc = new RTCPeerConnection({
+    iceServers:[
+      {urls:"stun:stun.l.google.com:19302"},
+      {urls:"stun:stun1.l.google.com:19302"}
+    ]
+  });
+  remoteStream = new MediaStream();
+  pc.ontrack = event => {
+    event.streams[0]?.getTracks().forEach(track => {
+      if (!remoteStream.getTracks().some(t => t.id === track.id)) {
+        remoteStream.addTrack(track);
+      }
+    });
+    $("remoteVideo").srcObject = remoteStream;
+    $("remoteVideo").classList.toggle("hidden",callKind !== "video");
+  };
+  pc.onicecandidate = event => {
+    if (event.candidate && callPeerId) {
+      sendCallSignal(callPeerId,"candidate",event.candidate.toJSON())
+        .catch(error => console.warn("ICE send:",error));
+    }
+  };
+  pc.onconnectionstatechange = () => {
+    if (!pc) return;
+    if (pc.connectionState === "connected") {
+      $("callStatus").textContent = "Звонок подключён.";
+    }
+    if (["failed","disconnected"].includes(pc.connectionState)) {
+      $("callStatus").textContent = "Соединение потеряно или прервано.";
+    }
+    if (pc.connectionState === "closed") {
+      updateCallUI();
+    }
+  };
+  return pc;
+}
+async function getCallMedia(kind) {
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw new Error("Браузер не поддерживает доступ к микрофону или камере.");
+  }
+  const constraints = {
+    audio:true,
+    video:kind === "video" ? {facingMode:"user"} : false
+  };
+  return navigator.mediaDevices.getUserMedia(constraints);
+}
+async function startCall(kind) {
+  if (!activeContact) return toast("Сначала открой диалог.");
+  if (callBusy || peerConnection) return toast("У тебя уже есть активный звонок.");
+  const target = activeContact.id;
+  callBusy = true;
+  callPeerId = target;
+  callKind = kind;
+  pendingCandidates = [];
+  try {
+    await setupIncomingCalls();
+    localStream = await getCallMedia(kind);
+    peerConnection = createPeerConnection();
+    localStream.getTracks().forEach(track => {
+      peerConnection.addTrack(track,localStream);
+    });
+    $("localVideo").srcObject = localStream;
+    $("localVideo").classList.toggle("hidden",kind !== "video");
+    const offer = await peerConnection.createOffer();
+    await peerConnection.setLocalDescription(offer);
+    await sendCallSignal(target,"offer",{
+      sdp:peerConnection.localDescription,
+      kind
+    });
+    $("callStatus").textContent = "Вызов пользователя...";
+    updateCallUI();
+    switchPage("calls");
+  } catch (error) {
+    toast("Не удалось начать звонок: "+error.message);
+    await cleanupCall(false);
+  } finally {
+    callBusy = false;
+  }
+}
+async function handleCallSignal(signal) {
+  if (!signal || !signal.from || signal.from === currentUser.id) return;
+  const from = signal.from;
+  const data = signal.data || {};
+  try {
+    if (signal.type === "offer") {
+      if (peerConnection || incomingCall) {
+        await sendCallSignal(from,"busy",{});
+        return;
+      }
+      incomingCall = {
+        from,
+        kind:data.kind === "video" ? "video" : "audio",
+        offer:data.sdp
+      };
+      const {data:profile} = await supabaseClient.from("profiles")
+        .select("display_name,username").eq("id",from).maybeSingle();
+      const name = profile?.display_name || profile?.username || "Пользователь";
+      $("incomingCallText").textContent =
+        name + (incomingCall.kind === "video" ? " звонит по видео" : " звонит");
+      $("incomingCallPanel").classList.remove("hidden");
+      $("callStatus").textContent = "Входящий звонок от "+name+".";
+      toast("Входящий звонок: "+name);
+      updateCallUI();
+      return;
+    }
+    if (signal.type === "answer") {
+      if (!peerConnection || callPeerId !== from) return;
+      await peerConnection.setRemoteDescription(new RTCSessionDescription(data.sdp));
+      await flushCandidates();
+      $("callStatus").textContent = "Собеседник принял звонок. Подключаемся...";
+      return;
+    }
+    if (signal.type === "candidate") {
+      if (!peerConnection || callPeerId !== from || !peerConnection.remoteDescription) {
+        pendingCandidates.push({from,candidate:data});
+        return;
+      }
+      await peerConnection.addIceCandidate(new RTCIceCandidate(data));
+      return;
+    }
+    if (signal.type === "hangup") {
+      if (callPeerId === from || incomingCall?.from === from) {
+        await cleanupCall(false);
+        toast("Собеседник завершил звонок.");
+      }
+      return;
+    }
+    if (signal.type === "reject") {
+      if (callPeerId === from) {
+        await cleanupCall(false);
+        toast("Собеседник отклонил звонок.");
+      }
+      return;
+    }
+    if (signal.type === "busy") {
+      if (callPeerId === from) {
+        await cleanupCall(false);
+        toast("Пользователь уже разговаривает.");
+      }
+    }
+  } catch (error) {
+    console.error("Ошибка обработки сигнала:",error);
+    toast("Ошибка звонка: "+error.message);
+  }
+}
+async function flushCandidates() {
+  if (!peerConnection?.remoteDescription) return;
+  const candidates = pendingCandidates.filter(item => item.from === callPeerId);
+  pendingCandidates = pendingCandidates.filter(item => item.from !== callPeerId);
+  for (const item of candidates) {
+    try {
+      await peerConnection.addIceCandidate(new RTCIceCandidate(item.candidate));
+    } catch (error) {
+      console.warn("ICE candidate:",error);
+    }
+  }
+}
+async function acceptCall() {
+  if (!incomingCall || peerConnection) return;
+  const call = incomingCall;
+  incomingCall = null;
+  $("incomingCallPanel").classList.add("hidden");
+  callPeerId = call.from;
+  callKind = call.kind;
+  pendingCandidates = [];
+  try {
+    localStream = await getCallMedia(callKind);
+    peerConnection = createPeerConnection();
+    localStream.getTracks().forEach(track => {
+      peerConnection.addTrack(track,localStream);
+    });
+    $("localVideo").srcObject = localStream;
+    $("localVideo").classList.toggle("hidden",callKind !== "video");
+    await peerConnection.setRemoteDescription(new RTCSessionDescription(call.offer));
+    await flushCandidates();
+    const answer = await peerConnection.createAnswer();
+    await peerConnection.setLocalDescription(answer);
+    await sendCallSignal(callPeerId,"answer",{
+      sdp:peerConnection.localDescription
+    });
+    $("callStatus").textContent = "Звонок подключается...";
+    updateCallUI();
+    switchPage("calls");
+  } catch (error) {
+    toast("Не удалось принять звонок: "+error.message);
+    await cleanupCall(false);
+  }
+}
+async function rejectCall() {
+  if (!incomingCall) return;
+  const from = incomingCall.from;
+  incomingCall = null;
+  $("incomingCallPanel").classList.add("hidden");
+  try {
+    await sendCallSignal(from,"reject",{});
+  } catch (error) {
+    console.warn(error);
+  }
+  $("callStatus").textContent = "Входящий звонок отклонён.";
+  updateCallUI();
+}
+async function endCall() {
+  const peerId = callPeerId;
+  if (peerId) {
+    try {
+      await sendCallSignal(peerId,"hangup",{});
+    } catch (error) {
+      console.warn("Не удалось отправить сигнал завершения:",error);
+    }
+  }
+  await cleanupCall(false);
+  toast("Звонок завершён.");
+}
+async function cleanupCall(clearIncoming=true) {
+  if (peerConnection) {
+    peerConnection.ontrack = null;
+    peerConnection.onicecandidate = null;
+    peerConnection.onconnectionstatechange = null;
+    peerConnection.close();
+    peerConnection = null;
+  }
+  if (localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
+  }
+  if (remoteStream) {
+    remoteStream.getTracks().forEach(track => track.stop());
+    remoteStream = null;
+  }
+  $("localVideo").srcObject = null;
+  $("remoteVideo").srcObject = null;
+  $("localVideo").classList.add("hidden");
+  $("remoteVideo").classList.add("hidden");
+  callPeerId = null;
+  pendingCandidates = [];
+  if (clearIncoming) incomingCall = null;
+  if (!incomingCall) $("incomingCallPanel").classList.add("hidden");
+  $("callStatus").textContent = "Нет активного звонка.";
+  updateCallUI();
+}
+function updateCallUI() {
+  const active = !!peerConnection;
+  $("endCallButton").classList.toggle("hidden",!active);
+  $("incomingCallPanel").classList.toggle("hidden",!incomingCall);
+  if (!active && !incomingCall && $("callStatus").textContent !== "Входящий звонок отклонён.") {
+    $("callStatus").textContent = "Нет активного звонка.";
+  }
+}
+async function closeSignalChannels() {
+  for (const channel of signalChannels.values()) {
+    try {
+      await supabaseClient.removeChannel(channel);
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+  signalChannels.clear();
+  if (inboundCallChannel) {
+    await supabaseClient.removeChannel(inboundCallChannel);
+    inboundCallChannel = null;
+  }
+}
+/* ---------------- ВЫХОД И ПОДКЛЮЧЕНИЕ ---------------- */
+async function logout() {
+  try {
+    if (peerConnection) await endCall();
+    if (realtimeChannel) await supabaseClient.removeChannel(realtimeChannel);
+    await closeSignalChannels();
+    await supabaseClient.auth.signOut();
+    currentUser = null;
+    myProfile = null;
+    activeContact = null;
+    showAuth();
+    toast("Ты вышел из аккаунта.");
+  } catch (error) {
+    toast("Ошибка выхода: "+error.message);
+  }
+}
+async function loadSupabaseLibrary() {
+  const urls = [
+    "https://esm.sh/@supabase/supabase-js@2",
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm"
+  ];
+  let lastError;
+  for (const url of urls) {
+    try {
+      const module = await import(url);
+      if (typeof module.createClient !== "function") {
+        throw new Error("В библиотеке отсутствует createClient");
+      }
+      return module.createClient;
+    } catch (error) {
+      lastError = error;
+      console.error("Не удалось загрузить Supabase:",url,error);
+    }
+  }
+  throw lastError || new Error("Не удалось загрузить библиотеку Supabase");
+}
+async function initialize() {
+  $("authSubmit").disabled = true;
+  $("authSwitch").disabled = true;
+  if (!SUPABASE_ANON_KEY.trim()) {
+    $("authTitle").textContent = "Нужен anon key";
+    $("authHint").textContent = "Вставь свой Supabase anon key в начало HTML.";
+    $("authSubmit").textContent = "Ожидается ключ";
+    $("connectionStatus").textContent = "Нет ключа";
+    return;
+  }
+  try {
+    $("authTitle").textContent = "Подключение...";
+    $("authHint").textContent = "Загружаем библиотеку Supabase...";
+    const createClient = await loadSupabaseLibrary();
+    supabaseClient = createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY,
+      {
+        auth:{
+          persistSession:true,
+          autoRefreshToken:true,
+          detectSessionInUrl:true
+        }
+      }
+    );
+    if (!supabaseClient || !supabaseClient.auth) {
+      throw new Error("Клиент Supabase не создался.");
+    }
+    const {data,error} = await supabaseClient.auth.getSession();
+    if (error) throw error;
+    $("authSubmit").disabled = false;
+    $("authSwitch").disabled = false;
+    updateAuthMode();
+    if (data.session?.user) {
+      currentUser = data.session.user;
+      await startApp();
+    } else {
+      showAuth();
+      $("connectionStatus").textContent = "Не выполнен вход";
+    }
+    supabaseClient.auth.onAuthStateChange((event,session) => {
+      if (event === "SIGNED_OUT") {
+        currentUser = null;
+        showAuth();
+      }
+    });
+  } catch (error) {
+    supabaseClient = null;
+    $("authTitle").textContent = "Ошибка подключения";
+    $("authSubmit").textContent = "Подключение недоступно";
+    $("authHint").textContent = error.message;
+    $("connectionStatus").textContent = "Ошибка Supabase";
+    toast("Не удалось подключить Supabase: "+error.message);
+    console.error(error);
+  }
+}
+/* ---------------- КНОПКИ ---------------- */
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click",() => switchPage(button.dataset.page));
+});
+$("authSubmit").addEventListener("click",handleAuth);
+$("authSwitch").addEventListener("click",() => {
+  authMode = authMode === "login" ? "register" : "login";
+  updateAuthMode();
+});
+$("saveProfile").addEventListener("click",saveProfile);
+$("logoutButton").addEventListener("click",logout);
+$("sendButton").addEventListener("click",sendMessage);
+$("messageInput").addEventListener("keydown",event => {
+  if (event.key === "Enter") sendMessage();
+});
+$("backToChats").addEventListener("click",closeChatWindow);
+$("photoButton").addEventListener("click",() => {
+  if (!activeContact) return toast("Сначала открой диалог.");
+  $("photoInput").click();
+});
+$("photoInput").addEventListener("change",event => {
+  const file = event.target.files[0];
+  if (file) sendPhoto(file);
+  event.target.value = "";
+});
+$("voiceButton").addEventListener("click",toggleVoice);
+$("audioCallButton").addEventListener("click",() => startCall("audio"));
+$("videoCallButton").addEventListener("click",() => startCall("video"));
+$("acceptCallButton").addEventListener("click",acceptCall);
+$("rejectCallButton").addEventListener("click",rejectCall);
+$("endCallButton").addEventListener("click",endCall);
+let searchTimer;
+$("contactSearch").addEventListener("input",() => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(searchContacts,400);
+});
+/* ---------------- СНЕГ: ОРИГИНАЛЬНЫЙ ЭФФЕКТ ---------------- */
+(function snowEffect(){
+  const canvas = $("snow");
+  const ctx = canvas.getContext("2d");
+  let width,height,flakes=[];
+  function resize(){
+    const ratio = window.devicePixelRatio || 1;
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = width*ratio;
+    canvas.height = height*ratio;
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    flakes = Array.from({length:55},() => ({
+      x:Math.random()*width,
+      y:Math.random()*height,
+      r:Math.random()*1.7+.5,
+      speed:Math.random()*.65+.25,
+      drift:(Math.random()-.5)*.25,
+      opacity:Math.random()*.45+.15
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,width,height);
+    for (const f of flakes) {
+      ctx.beginPath();
+      ctx.arc(f.x,f.y,f.r,0,Math.PI*2);
+      ctx.fillStyle="rgba(220,240,255,"+f.opacity+")";
+      ctx.fill();
+      f.y += f.speed;
+      f.x += f.drift;
+      if (f.y > height+5) {
+        f.y=-5;
+        f.x=Math.random()*width;
+      }
+      if (f.x < -5) f.x=width+5;
+      if (f.x > width+5) f.x=-5;
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener("resize",resize);
+  resize();
+  draw();
+})();
+initialize();
+</script>
 </body>
 </html>
