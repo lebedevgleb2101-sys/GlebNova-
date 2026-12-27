@@ -1,0 +1,11 @@
+
+{
+  "id": "/GlebNova-/",
+  "name": "Novagramm",
+  "short_name": "Novagramm",
+  "start_url": "/GlebNova-/",
+  "scope": "/GlebNova-/",
+  "display": "standalone",
+  "background_color": "#080d1b",
+  "theme_color": "#080d1b"
+}
